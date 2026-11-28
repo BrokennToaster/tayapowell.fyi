@@ -31,7 +31,7 @@
 	const margin = 28;
 	const contentWidth = pageWidth - margin * 2;
 	const bottomLimit = pageHeight - margin;
-	const pdfTemplateVersion = "2026-11-07-v26";
+	const pdfTemplateVersion = "2026-11-28-v27";
 	const pdfCacheKey = "taya-powell-resume-pdf-v4";
 	let lastFingerprint = "";
 	let lastPdfBlob = null;
@@ -43,7 +43,13 @@
 	function readPageContent(root = document) {
 		const text = (selector) => root.querySelector(selector)?.innerText.trim() || "";
 		const list = (selector) => Array.from(root.querySelectorAll(selector), (item) => item.innerText.trim());
-		const contact = window.getResumeContactDetails?.() || {};
+		if (typeof window.getResumeContactDetails !== "function") {
+			throw new Error("Contact details could not be loaded.");
+		}
+		const contact = window.getResumeContactDetails();
+		if (!contact.email || !contact.phone) {
+			throw new Error("Email or phone contact details are missing.");
+		}
 		const contactItems = Array.from(root.querySelectorAll(".resume-contact-list li"));
 		const location = contactItems[0]?.innerText.trim() || "";
 		const linkedIn = root.querySelector('.resume-contact-list a[href*="linkedin.com"]')?.href || "";
@@ -94,8 +100,8 @@
 			role: text(".resume-role-title"),
 			specialties: text(".resume-specialties").replace(/\s*·\s*/g, " | "),
 			location,
-			phone: contact.phone || "",
-			email: contact.email || "",
+			phone: contact.phone,
+			email: contact.email,
 			linkedIn,
 			website: "tayapowell.fyi",
 			languages,
@@ -126,6 +132,7 @@
 			if (!sourceDocument.querySelector(".resume-name")) throw new Error("Resume source was not found.");
 			return readPageContent(sourceDocument);
 		} catch (error) {
+			console.warn("Resume source could not be refreshed; using the loaded page:", error);
 			return readPageContent(document);
 		}
 	}

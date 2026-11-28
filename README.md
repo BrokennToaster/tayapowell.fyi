@@ -25,15 +25,15 @@ JavaScript, and media files are served directly.
   is room, and collapsed on mobile or when the desktop margin is too narrow.
   The section menu can be opened at any width, overlaying the page when the
   margin is too narrow. The open menu has a Hide menu control that restores
-  the tab. When the menu
-  overlays the page, clicking or tapping outside it also closes it.
-  Contact information starts hidden and is revealed on request. On mobile,
-  the floating icon opens a large contact panel only when selected. The bottom
-  Contact Me button opens independently and starts collapsed.
-  On desktop, the top button expands into the contact details with a hide
-  control; mobile retains the
-  profile location and the button scrolls to it. Contact fragments are
-  obfuscated, not encrypted.
+  the tab. When the menu overlays the page, clicking or tapping outside it
+  also closes it.
+- The resume's top contact control sits opposite View/Print Resume when there
+  is room, or wraps beneath it without overlapping the profile photo.
+  The top, floating, and bottom contact controls start expanded with the
+  Google Voice number and email, with icons and a hide control. The top and
+  floating controls share state; the bottom control operates independently.
+  Both generated PDFs include the same contact details. Contact fragments are
+  obfuscated, not encrypted: the displayed details are publicly accessible.
 - The project page ends with a contact action linking to `#get-in-touch` on
   the resume, where visitors can open the contact details.
 - The down-arrow shortcut appears after scrolling and leads to the bottom
@@ -48,7 +48,9 @@ JavaScript, and media files are served directly.
   list item. Without a value, the website text is used.
 - `assets/js/resume-viewer.js` reads the current resume page before reusing a
   cached PDF, then regenerates the one-page PDF when its content fingerprint or
-  template version changes.
+  template version changes. If the source cannot be refreshed, it warns in the
+  console and uses the loaded page. Missing contact details stop generation
+  with an error instead of producing an incomplete resume.
 - Increment `pdfTemplateVersion` in that script when changing PDF layout or
   generation behavior. Update the script's `?v=` value in `index.html` when
   changing the script itself so browsers fetch the new version.
@@ -181,8 +183,8 @@ Regeneration alone is not a substitute for this review.
   script after `projects.js`, which creates the project index. Its viewer actions
   delegate ordinary clicks to the original links to preserve their named-tab
   behavior. `contact-reveal.js` emits `resume-contact-change` after updating
-  the original contact links; the floating panel mirrors those links. Contact
-  details are not automatically revealed when scrolling on desktop or mobile.
+  the original contact links; the floating panel mirrors those links and
+  starts open unless the top control has been hidden.
   Original controls remain in place, focus returns to an available control
   when floating controls disappear, and floating controls are hidden for print.
 - `assets/js/projects.js` renders cards from project data and controls image
@@ -190,8 +192,8 @@ Regeneration alone is not a substitute for this review.
 - Bump the matching `?v=` value in the page markup whenever a changed CSS,
   JavaScript, or project-data file needs to bypass browser caches.
 - The Font Awesome `js/all.js` bundle and its license are retained because the
-  back-to-top control uses its icon. Unused Font Awesome formats and Bootstrap
-  Sass source are not needed by the static site and are not included.
+  back-to-top control uses its icon. The bundled theme Sass source is not part
+  of the site's serving or editing workflow.
 
 ## Local preview and checks
 
@@ -221,7 +223,7 @@ There is no automated test runner. Before publishing, verify:
 8. On both pages at 768px and wider, scroll past the original navigation and
    top bar. Check the Sections menu, sticky actions, keyboard focus and Escape,
    and the contact reveal before and after returning to the top. Confirm the
-   mobile floating icons and the on-demand contact panel work, and floating
+   mobile floating icons, contact links, and hide controls work, and floating
    controls are absent in print.
 
 ## Hosting and project files
@@ -229,7 +231,8 @@ There is no automated test runner. Before publishing, verify:
 - `CNAME` sets the custom GitHub Pages domain.
 - `robots.txt` declares crawler content signals and crawler-specific rules.
 - `.gitignore` excludes local documents, environment files, and operating
-  system artifacts from the website repository.
+  system artifacts from the website repository. The local preview server can
+  still serve ignored files, so do not expose it publicly.
 - `assets/images/` contains the profile image and project photography.
 - `Profile.jpg` remains at the repository root because both HTML pages use that
   path.

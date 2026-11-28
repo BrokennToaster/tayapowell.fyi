@@ -147,8 +147,6 @@
 	let floatingContact;
 	let floatingDetails;
 	let expanded = contactButton?.getAttribute("aria-expanded") === "true";
-	let mobileContactOpen = false;
-	let wasMobile = mobileLayout.matches;
 	if (contactButton && contactDetails && contactSection) {
 		contactWrap = document.createElement("div");
 		contactWrap.className = "desktop-contact";
@@ -164,36 +162,29 @@
 		floatingDetails.className = "desktop-contact-details";
 		floatingDetails.hidden = true;
 		floatingContact.addEventListener("click", () => {
-			if (!mobileLayout.matches) {
-				window.setResumeContactExpanded(!expanded);
-				return;
-			}
-			mobileContactOpen = !mobileContactOpen;
-			if (mobileContactOpen && !expanded) window.setResumeContactExpanded(true);
-			else update();
-			if (mobileContactOpen) closeContact.focus({ preventScroll: true });
+			window.setResumeContactExpanded(true);
+			closeContact.focus({ preventScroll: true });
 		});
 		const closeContact = document.createElement("button");
 		closeContact.type = "button";
 		closeContact.className = "desktop-contact-close";
-		closeContact.textContent = "Hide contact";
+		closeContact.setAttribute("aria-label", "Hide contact information");
+		closeContact.innerHTML = '<span aria-hidden="true"></span>';
 		closeContact.addEventListener("click", () => {
-			mobileContactOpen = false;
-			update();
+			window.setResumeContactExpanded(false);
 			floatingContact.focus({ preventScroll: true });
 		});
 		document.addEventListener("keydown", (event) => {
-			if (event.key === "Escape" && mobileContactOpen) closeContact.click();
+			if (event.key === "Escape" && !floatingDetails.hidden) closeContact.click();
 		});
 		const contactLinks = document.createElement("div");
 		contactLinks.className = "desktop-contact-links";
 		contactLinks.replaceChildren(...Array.from(contactDetails.childNodes, (node) => node.cloneNode(true)));
-		floatingDetails.append(closeContact, contactLinks);
+		floatingDetails.append(contactLinks, closeContact);
 		contactWrap.append(floatingContact, floatingDetails);
 		actions.appendChild(contactWrap);
 		document.addEventListener("resume-contact-change", (event) => {
 			expanded = event.detail.expanded;
-			if (!expanded) mobileContactOpen = false;
 			// Reuse the revealed links rather than storing another copy of the contact data.
 			contactLinks.replaceChildren(...Array.from(contactDetails.childNodes, (node) => node.cloneNode(true)));
 			update();
@@ -203,16 +194,8 @@
 
 	function update() {
 		fitRail();
-		const mobile = mobileLayout.matches;
-		if (mobile !== wasMobile) {
-			mobileContactOpen = false;
-			wasMobile = mobile;
-		}
 		const showRail = railThreshold.getBoundingClientRect().bottom <= 0;
 		const showActions = topBar.getBoundingClientRect().bottom <= 0;
-		const contactPassed = contactSection && (mobile
-			? contactSection.getBoundingClientRect().bottom <= 0
-			: showActions);
 		if (!showRail && !rail.hidden) {
 			if (rail.contains(document.activeElement)) {
 				const original = document.querySelector(".resume-nav-toggle") || sourceNav.querySelector("a");
@@ -223,24 +206,27 @@
 			const original = document.activeElement === floatingResumeLink
 				? resumeLink
 				: contactWrap && contactWrap.contains(document.activeElement)
-					? (!mobile && expanded ? document.querySelector(".top-contact-hide") : contactButton)
+					? (expanded ? document.querySelector(".top-contact-hide") : contactButton)
 					: viewer;
 			original?.focus({ preventScroll: true });
 		}
 		rail.hidden = !showRail;
 		actions.hidden = !showActions;
 		if (floatingDetails) {
-			if (!showActions) mobileContactOpen = false;
 			const bottomContact = document.getElementById("get-in-touch");
 			const bottomRect = bottomContact?.getBoundingClientRect();
 			const bottomVisible = bottomRect && bottomRect.top < window.innerHeight && bottomRect.bottom > 0;
-			const showDetails = showActions && expanded && (mobile
-				? mobileContactOpen
-				: contactPassed && !bottomVisible);
+			const showDetails = showActions && expanded && !bottomVisible;
 			if (!showDetails && showActions && floatingDetails.contains(document.activeElement)) {
-				floatingContact.focus({ preventScroll: true });
+				const target = bottomVisible
+					? bottomContact.querySelector(".bottom-contact-hide:not([hidden]), [data-contact-bottom]:not([hidden])")
+					: floatingContact;
+				floatingContact.hidden = false;
+				target?.focus({ preventScroll: true });
 			}
 			floatingDetails.hidden = !showDetails;
+			floatingContact.hidden = showDetails;
+			contactWrap.hidden = Boolean(bottomVisible);
 			floatingContact.setAttribute("aria-expanded", String(!floatingDetails.hidden));
 		}
 	}

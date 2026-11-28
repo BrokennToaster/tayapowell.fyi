@@ -1,6 +1,6 @@
 /*
- * Expose contact details on request and while printing. The resume viewer
- * reads the same decoded values when it builds the downloadable document.
+ * Populate the contact controls and expose the same decoded values to the
+ * resume and portfolio viewers.
  */
 (() => {
 	// Contact values are stored as scrambled fragments (split + reversed)
@@ -11,7 +11,7 @@
 	// fragments, and store the fragments in reverse order as shown below.
 	const fragments = {
 		email: ["LnBvd2VsbEBnbWFpbC5jb20=", "dGF5YS5y"],
-		phone: ["NDgz", "NTEyLTU1NC0x"]
+		phone: ["OC0zNzIw", "NzM3LTIy"]
 	};
 	const decodeFragment = (key) => atob(fragments[key].slice().reverse().join(""));
 	window.getResumeContactDetails = () => ({
@@ -35,30 +35,33 @@
 		return;
 	}
 
-	function addContactLink(container, label, href, value) {
+	function addContactLink(container, label, iconName, href, value) {
 		const row = document.createElement("div");
 		const link = document.createElement("a");
+		const icon = document.createElement("i");
 
 		link.href = href;
-		link.textContent = value;
 		link.setAttribute("aria-label", `${label}: ${value}`);
+		icon.className = `bi ${iconName} me-1`;
+		icon.setAttribute("aria-hidden", "true");
+		link.append(icon, document.createTextNode(value));
 		row.append(link);
 		container.append(row);
 	}
 
 	// Rebuild the links when opening and synchronize the accessible button state.
 	function setExpanded(expanded) {
-		const restoreTopFocus = matchMedia("(min-width: 768px)").matches && (expanded
+		const restoreTopFocus = expanded
 			? document.activeElement === topButton
-			: topDetails?.contains(document.activeElement));
+			: topDetails?.contains(document.activeElement);
 		isExpanded = expanded;
 		contactDetails.replaceChildren();
 
 		if (expanded) {
 			const { email, phone } = window.getResumeContactDetails();
 
-			addContactLink(contactDetails, "Email", `mailto:${email}`, email);
-			addContactLink(contactDetails, "Phone", `tel:${phone}`, phone);
+			addContactLink(contactDetails, "Email", "bi-envelope", `mailto:${email}`, email);
+			addContactLink(contactDetails, "Phone", "bi-telephone", `tel:${phone}`, phone);
 			contactDetails.hidden = false;
 		} else {
 			contactDetails.hidden = true;
@@ -84,8 +87,8 @@
 		bottomLinks.replaceChildren();
 		if (expanded) {
 			const { email, phone } = window.getResumeContactDetails();
-			addContactLink(bottomLinks, "Email", `mailto:${email}`, email);
-			addContactLink(bottomLinks, "Phone", `tel:${phone}`, phone);
+			addContactLink(bottomLinks, "Email", "bi-envelope", `mailto:${email}`, email);
+			addContactLink(bottomLinks, "Phone", "bi-telephone", `tel:${phone}`, phone);
 		}
 		bottomDetails.hidden = !expanded;
 		bottomButton.hidden = expanded;
@@ -100,15 +103,11 @@
 	revealButtons.forEach((button) => {
 		button.addEventListener("click", () => {
 			setExpanded(!isExpanded);
-			if (isExpanded && button.closest(".top-bar") && matchMedia("(max-width: 767.98px)").matches) {
-				contactDetails.scrollIntoView({
-					block: "center",
-					behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"
-				});
-			}
 		});
 	});
 	window.setResumeContactExpanded = setExpanded;
+	setExpanded(true);
+	setBottomExpanded(true);
 
 	// Show contact details on the printed page, then restore the previous state.
 	window.addEventListener("beforeprint", () => {
