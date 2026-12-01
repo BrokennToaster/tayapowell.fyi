@@ -192,8 +192,29 @@
 		padding: 0.25rem 0.2rem 0.25rem 0.3rem;
 		text-align: center;
 	}
-	.desktop-contact-links { gap: 0.15rem 0.85rem; }
+	.desktop-contact-links { gap: 0.15rem 0.85rem; line-height: 1.2; }
+	.desktop-contact-links a { white-space: nowrap; }
 	.desktop-contact-close::after { inset: -0.25rem 0; }
+}
+@media (max-width: 360px) {
+	/* Keep each contact detail together beside the viewer button. */
+	.desktop-contact-links { font-size: clamp(0.65rem, 3.8vw, 0.8rem); }
+	.desktop-contact-links i { display: none; }
+}
+@media (max-width: 270px) {
+	.desktop-contact { position: relative; }
+	.desktop-contact-details {
+		position: absolute;
+		top: calc(100% + 0.4rem);
+		right: 0;
+		width: max-content;
+		max-width: calc(100vw - 1.5rem);
+	}
+	.desktop-contact-links { flex-direction: column; font-size: clamp(0.6rem, 4.7vw, 0.8rem); }
+}
+@media (max-width: 220px) {
+	.desktop-contact-details { flex-direction: column; max-width: calc(100vw - 3rem); }
+	.desktop-contact-close { min-height: 44px; }
 }
 @media print {
 	.desktop-rail, .desktop-actions { display: none !important; }

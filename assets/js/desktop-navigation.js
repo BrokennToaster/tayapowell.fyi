@@ -179,8 +179,8 @@
 		floatingDetails.className = "desktop-contact-details";
 		floatingDetails.hidden = true;
 		floatingContact.addEventListener("click", () => {
-			window.setResumeContactExpanded(true);
-			closeContact.focus({ preventScroll: true });
+			window.setResumeContactExpanded(!expanded);
+			(expanded ? closeContact : floatingContact).focus({ preventScroll: true });
 		});
 		const closeContact = document.createElement("button");
 		closeContact.type = "button";
@@ -244,7 +244,7 @@
 				target?.focus({ preventScroll: true });
 			}
 			floatingDetails.hidden = !showDetails;
-			floatingContact.hidden = showDetails;
+			floatingContact.hidden = showDetails && !matchMedia("(max-width: 270px)").matches;
 			contactWrap.hidden = Boolean(bottomVisible);
 			floatingContact.setAttribute("aria-expanded", String(!floatingDetails.hidden));
 		}

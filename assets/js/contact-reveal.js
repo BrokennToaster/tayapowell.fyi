@@ -27,6 +27,7 @@
 	const topHide = topDetails?.querySelector(".top-contact-hide");
 	const topButton = document.querySelector(".top-bar [data-contact-toggle]");
 	let isExpanded = false;
+	let wantsExpanded = true;
 	let wasExpandedBeforePrint = false;
 
 	if (!contactDetails || revealButtons.length === 0) {
@@ -48,10 +49,11 @@
 	}
 
 	// Rebuild the links when opening and update the buttons for screen readers.
-	function setExpanded(expanded) {
+	function setExpanded(expanded, rememberChoice = true) {
 		const restoreTopFocus = expanded
 			? document.activeElement === topButton
 			: topDetails?.contains(document.activeElement);
+		if (rememberChoice) wantsExpanded = expanded;
 		isExpanded = expanded;
 		contactDetails.replaceChildren();
 
@@ -105,20 +107,25 @@
 		});
 	});
 	window.setResumeContactExpanded = setExpanded;
-	setExpanded(true);
+	// On very narrow screens, start with an icon instead of squeezing the links.
+	const narrowContact = matchMedia("(max-width: 270px)");
+	setExpanded(!narrowContact.matches, false);
+	narrowContact.addEventListener("change", (event) => {
+		setExpanded(!event.matches && wantsExpanded, false);
+	});
 	setBottomExpanded(true);
 
 	// Show contact details on the printed page, then restore the previous state.
 	window.addEventListener("beforeprint", () => {
 		wasExpandedBeforePrint = isExpanded;
 		if (!isExpanded) {
-			setExpanded(true);
+			setExpanded(true, false);
 		}
 	});
 
 	window.addEventListener("afterprint", () => {
 		if (!wasExpandedBeforePrint) {
-			setExpanded(false);
+			setExpanded(false, false);
 		}
 	});
 })();

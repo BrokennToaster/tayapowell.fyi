@@ -654,14 +654,16 @@
 	html, body { margin: 0; padding: 0; }
 	body { background: #e9edf2; color: #202a38; font-family: Arial, Helvetica, "Helvetica Neue", sans-serif; font-size: 13.5px; line-height: 1.45; }
 	.viewer-bar { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 20px; background: #111820; color: #fff; box-shadow: 0 2px 10px rgba(17, 24, 32, 0.35); }
-	.viewer-bar .brand { font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+	.viewer-bar .brand { font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
 	.viewer-actions { display: flex; flex: 1 1 100%; flex-wrap: wrap; gap: 10px; }
 	#resume-back-btn { margin-left: auto; }
-	.vb-btn { display: inline-flex; align-items: center; justify-content: center; padding: 9px 18px; border: 1px solid transparent; border-radius: 6px; font-family: Arial, Helvetica, sans-serif; font-size: 13.5px; font-weight: 700; line-height: 1; text-decoration: none; cursor: pointer; }
-	.vb-btn.primary { background: #fe655c; color: #fff; }
-	.vb-btn.secondary { background: #4f6591; color: #fff; }
-	.vb-btn.ghost { background: transparent; color: #cfd6e0; border-color: #39485b; }
+	.vb-btn { display: inline-flex; align-items: center; justify-content: center; padding: 9px 16px; border: 1px solid transparent; border-radius: 6px; font-family: Arial, Helvetica, sans-serif; font-size: 14px; font-weight: 700; line-height: normal; text-decoration: none; cursor: pointer; }
+	.vb-btn.primary { background: #fe655c; border-color: #fe655c; color: #111820; }
+	.vb-btn.ghost { background: transparent; color: #fff; border-color: #53617a; }
 	.vb-btn:hover { filter: brightness(1.08); }
+	.vb-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+	.vb-btn[hidden] { display: none; }
+	.vb-btn:disabled { opacity: 0.6; cursor: wait; }
 	.vb-btn.disabled { background: #8b97ad; color: #e8ecf3; cursor: not-allowed; }
 	.resume-sheet { width: 8.5in; max-width: 100%; min-height: 11in; margin: 28px auto; padding: 0.55in 0.62in; background: #fff; box-shadow: 0 8px 30px rgba(17, 24, 32, 0.18); }
 	.resume-header { text-align: center; }
@@ -687,6 +689,8 @@
 	@media (max-width: 640px) {
 		.viewer-bar { padding: 8px 10px; gap: 8px; }
 		.viewer-bar .brand { font-size: 11px; }
+		.viewer-actions { gap: 6px; }
+		.vb-btn { padding: 8px 10px; font-size: 12px; }
 		.resume-sheet { margin: 0; padding: 18px 14px; box-shadow: none; }
 		.resume-header h1 { font-size: 22px; }
 		.entry-head { flex-wrap: wrap; gap: 2px 16px; }
@@ -741,7 +745,7 @@
 	}`;
 
 	// Escape resume text before inserting it into this generated document.
-	function buildResumeHtml(content, pdfDataUrl, siteUrl, pageSvg) {
+	function buildResumeHtml(content, pdfDataUrl, pdfUrl, siteUrl, pageSvg) {
 		const esc = escapeHtml;
 		const contactParts = [];
 		if (content.location) contactParts.push(`<span>${esc(content.location)}</span>`);
@@ -801,8 +805,10 @@
 <div class="viewer-bar">
 	<span class="brand">${esc(content.name)} &mdash; Resume</span>
 	<div class="viewer-actions">
-		<button class="vb-btn primary" id="resume-print-btn" type="button">Print</button>
-		${pdfDataUrl ? `<a class="vb-btn secondary" id="resume-download-btn" href="${esc(pdfDataUrl)}" download="${esc(downloadName)}">Download PDF</a>` : `<span class="vb-btn secondary disabled" title="The PDF could not be generated in this browser. Use Print to save a PDF instead.">Download PDF</span>`}
+		${pdfDataUrl ? `<a class="vb-btn primary" id="resume-download-btn" href="${esc(pdfDataUrl)}" download="${esc(downloadName)}">Download PDF</a>` : `<span class="vb-btn primary disabled" title="The PDF could not be generated in this browser. Use Print to save a PDF instead.">Download PDF</span>`}
+		<button class="vb-btn primary" id="resume-print-btn" type="button"${pdfUrl ? " hidden" : ""}>Print</button>
+		<button class="vb-btn primary" id="resume-download-word" type="button">Download Word (.docx)</button>
+		${pdfUrl ? `<a class="vb-btn ghost" id="resume-open-pdf" href="${esc(pdfUrl)}" target="_blank" rel="noopener">Open PDF / Print</a>` : ""}
 		<a class="vb-btn ghost" id="resume-back-btn" href="${esc(siteUrl)}">Back to Website</a>
 	</div>
 </div>
@@ -823,6 +829,7 @@ ${pageSvg}
 <script>
 	(function () {
 		var printBtn = document.getElementById("resume-print-btn");
+		var openPdf = document.getElementById("resume-open-pdf");
 		var dl = document.getElementById("resume-download-btn");
 		var dlName = (dl && dl.getAttribute("download")) || "Resume.pdf";
 		var cachedBlob = null;
@@ -833,7 +840,9 @@ ${pageSvg}
 			|| !!(navigator.userAgentData && navigator.userAgentData.mobile);
 		if (isTouch && printBtn) {
 			printBtn.textContent = "Share / Print";
+			printBtn.hidden = false;
 		}
+		if (isTouch && openPdf) openPdf.hidden = true;
 		if (isTouch && dl) {
 			// Large data: URL downloads crash some mobile browsers; Share / Print covers it.
 			dl.style.display = "none";
@@ -934,11 +943,13 @@ ${pageSvg}
 		try {
 			const content = await readLatestPageContent();
 			let pdfDataUrl = "";
+			let pdfUrl = "";
 			let pageSvg = "";
 			try {
 				const { pdf, layout } = prepareLayout(content);
 				const pdfBlob = await getCachedPdf(content, pdf, layout);
 				pdfDataUrl = `data:application/pdf;base64,${await blobToBase64(pdfBlob)}`;
+				pdfUrl = URL.createObjectURL(pdfBlob);
 				pageSvg = renderLayoutSvg(layout);
 			} catch (pdfError) {
 				// The HTML resume and Print still work without the PDF download.
@@ -947,15 +958,28 @@ ${pageSvg}
 			const siteUrl = new URL(window.location.href);
 			siteUrl.searchParams.delete("resume-viewer");
 			siteUrl.hash = "";
-			const html = buildResumeHtml(content, pdfDataUrl, siteUrl.href, pageSvg);
+			const html = buildResumeHtml(content, pdfDataUrl, pdfUrl, siteUrl.href, pageSvg);
 			document.open();
 			document.write(html);
 			document.close();
+			document.getElementById("resume-download-word").addEventListener("click", (event) => {
+				if (!window.wordDocuments) {
+					console.error("Word document support could not be loaded.");
+					window.alert("Word document support could not be loaded. Please reload the page and try again.");
+					return;
+				}
+				window.wordDocuments.download(event.currentTarget, downloadNameForWord(content.name),
+					(docx) => window.wordDocuments.resume(docx, content, getRoleLine(content)));
+			});
 		} catch (error) {
 			console.error(error);
 			const detail = error && error.message ? ` (${error.message})` : "";
 			window.alert(`The resume could not be opened${detail}. Please reload the page and try again.`);
 		}
+	}
+
+	function downloadNameForWord(name) {
+		return `${(name || "Resume").trim().replace(/\s+/g, "_")}_Resume.docx`;
 	}
 
 	renderResumeViewer();

@@ -13,12 +13,13 @@
 	}
 	const status = document.getElementById("portfolio-status");
 	const downloadLink = document.getElementById("portfolio-download");
+	const downloadWord = document.getElementById("portfolio-download-word");
 	const openPdf = document.getElementById("portfolio-open-pdf");
 	const sharePrint = document.getElementById("portfolio-share-print");
 	const preview = document.getElementById("portfolio-preview");
 	const mobilePreview = document.getElementById("portfolio-mobile-preview");
 	const back = document.getElementById("portfolio-back");
-	if (!status || !downloadLink || !openPdf || !sharePrint || !preview || !mobilePreview || !back) return;
+	if (!status || !downloadLink || !downloadWord || !openPdf || !sharePrint || !preview || !mobilePreview || !back) return;
 
 	const ua = navigator.userAgent || "";
 	const isMobileDevice = /Android|iPhone|iPad|iPod/i.test(ua)
@@ -258,6 +259,8 @@
 		pdf.textWithLink("View the full project portfolio", margin, 752,
 			{ url: `https://tayapowell.fyi/projects.html#${encodeURIComponent(project.id)}` });
 		pdf.text(`${index + 1} / ${total}`, pageWidth - margin, 752, { align: "right" });
+		// Give Word the picture area's dimensions so its layout follows the PDF.
+		return { width, imageHeight };
 	}
 
 	// On narrow screens, arrange the same text and images as a readable webpage.
@@ -328,15 +331,30 @@
 			// Check every project and load every image before allowing a download.
 			const images = await Promise.all(content.map((entry) => Promise.all(entry.images.map(loadImage))));
 			const pdf = new window.jspdf.jsPDF({ unit: "pt", format: "letter", compress: true });
-			projects.forEach((project, index) => {
+			const gallerySizes = projects.map((project, index) => {
 				if (index) pdf.addPage();
-				drawPage(pdf, project, content[index], images[index], index, projects.length, index >= completedCount);
+				return drawPage(pdf, project, content[index], images[index], index, projects.length, index >= completedCount);
 			});
 			renderMobilePreview(projects, content, completedCount);
 			const pdfBlob = pdf.output("blob");
 			const downloadUrl = URL.createObjectURL(pdfBlob);
 			downloadLink.href = downloadUrl;
 			openPdf.href = downloadUrl;
+			downloadWord.addEventListener("click", () => {
+				if (!window.wordDocuments) {
+					console.error("Word document support could not be loaded.");
+					window.alert("Word document support could not be loaded. Please reload the page and try again.");
+					return;
+				}
+				const wordContent = content.map((entry, index) => ({
+					...entry,
+					title: projectTitle(entry, index >= completedCount),
+					closing: projectClosing(entry, index >= completedCount)
+				}));
+				window.wordDocuments.download(downloadWord, "Taya_Powell_Project_Portfolio.docx",
+					(docx) => window.wordDocuments.portfolio(docx, projects, wordContent, images, gallerySizes, window.getResumeContactDetails()));
+			});
+			downloadWord.hidden = false;
 			if (isMobileDevice) {
 				setupSharePrint(pdfBlob);
 				sharePrint.hidden = false;

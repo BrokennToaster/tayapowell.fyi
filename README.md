@@ -25,6 +25,7 @@ or package manager; HTML, CSS, JavaScript, and media are served directly.
 | `assets/js/projects.js` | Builds project cards and buttons, sizes galleries, opens enlarged images, and reveals cards while scrolling. |
 | `assets/js/portfolio-pdf.js` | Opens the portfolio viewer or checks project information, makes the PDF, and builds its phone preview. |
 | `assets/js/resume-viewer.js` | Opens the resume viewer, reads current resume text, measures the page, and makes or reuses its PDF. |
+| `assets/js/word-documents.js` | Makes editable Word versions of the resume and portfolio from the same information as the PDFs. |
 | `assets/js/contact-reveal.js` | Puts the email and phone number in contact buttons and supplies them to both PDFs. |
 | `assets/js/desktop-navigation.js` | Adds the floating section menu and buttons, keeping them in step with the original controls. |
 | `assets/js/resume-nav.js` | Makes the resume section menu open and close on small screens. |
@@ -66,6 +67,36 @@ a download. It makes one letter-size page per project and uses the same text
 and images for the phone preview. In-progress pages are labeled and use the
 last highlight for next steps.
 
+Both viewers also offer **Download Word (.docx)**. The resume uses editable
+paragraphs and indented dash lists. The portfolio includes the selected images,
+captions, and project links. Both follow the PDFs' fonts and page structure,
+but their layouts are not identical. Changes to content or a different Word
+version can affect page breaks. Open each download and check its appearance
+before sending it.
+
+On desktop, both viewers put Download PDF first, followed by Download Word,
+Open PDF / Print, and a return link. Open PDF / Print opens the same PDF in a
+new tab, where the browser's PDF controls can print it. On phones and tablets,
+Share / Print sends the PDF to the device's share sheet when available. If the
+resume PDF cannot be made, the resume viewer still offers its browser Print
+fallback.
+
+The Word generator lives in `assets/js/word-documents.js`. It receives the
+same selected resume text, project text, images, and picture-area sizes used
+by the PDF makers. Resume dates and project types use right-aligned tabs;
+portfolio images and captions use tables to keep them in columns. If changing
+these layouts, check the downloaded files in Word: the resume should fill one
+page, and each portfolio project should fit on its own page. Update the Word
+script's `?v=` value in both `index.html` and `portfolio-viewer.html` after
+editing it.
+
+Word files are made in the visitor's browser. The Word-making library is
+downloaded from unpkg only when the Word button is pressed, so an internet
+connection is needed for that download. The site checks the library's
+contents before running it; resume and project information is not sent to
+unpkg. If the library or an image cannot load, the visitor sees an error and
+can try again. PDF downloads do not depend on this library.
+
 The original top and floating contact controls share state through the
 `resume-contact-change` message. The bottom control is independent. The contact
 details are rearranged in the code to discourage casual copying, but are
@@ -89,8 +120,11 @@ information there.
   also closes it.
 - The resume's top contact control sits opposite View/Print Resume when there
   is room, or wraps beneath it without overlapping the profile photo.
-  The top, floating, and bottom contact controls start expanded with the
-  Google Voice number and email, with icons and a hide control. The top and
+  The top, floating, and bottom contact controls normally start expanded with
+  the Google Voice number and email, with icons and a hide control. At widths
+  of 270px or less, the top and floating controls start collapsed and can open
+  over the page. Widening the window restores them unless the visitor chose to
+  hide them; reopening them restores the automatic behavior. The top and
   floating controls share state; the bottom control operates independently.
   Both generated PDFs include the same contact details. Contact fragments are
   obfuscated, not encrypted: the displayed details are publicly accessible.
@@ -260,7 +294,7 @@ Regeneration alone is not a substitute for this review.
   delegate ordinary clicks to the original links to preserve their named-tab
   behavior. `contact-reveal.js` emits `resume-contact-change` after updating
   the original contact links; the floating panel mirrors those links and
-  starts open unless the top control has been hidden.
+  starts open unless the top control has been hidden or the screen is very narrow.
   Original controls remain in place, focus returns to an available control
   when floating controls disappear, and floating controls are hidden for print.
 - `assets/js/projects.js` renders cards from project data and controls image
@@ -311,8 +345,9 @@ There is no automated test runner. Before publishing, verify:
 4. The project gallery still matches its approved desktop appearance at a
    720px-tall viewport, and individual photos fit within the screen at
    intermediate widths and short viewport heights.
-5. Both the downloaded PDF and the viewer's browser Print output fit on one
-   page and contain the intended marked experience bullets.
+5. The downloaded resume PDF fits on one page and contains the intended marked
+   experience bullets. Check that Open PDF / Print opens it, and that the
+   browser Print fallback still works when PDF generation is unavailable.
 6. Reduced-motion preferences disable nonessential animations.
 7. The portfolio PDF downloads with one consistently formatted page per
    project, correctly captioned images, and working project links. Check the
@@ -322,6 +357,8 @@ There is no automated test runner. Before publishing, verify:
    and the contact reveal before and after returning to the top. Confirm the
    mobile floating icons, contact links, and hide controls work, and floating
    controls are absent in print.
+9. Download both Word files and open them in Word. Check their page counts,
+   editable text, contact links, portfolio images, captions, and project links.
 
 ### Troubleshooting
 
@@ -339,6 +376,10 @@ There is no automated test runner. Before publishing, verify:
 - **A PDF cannot be embedded or shared:** use Open PDF / Print or Download PDF
   on desktop. On mobile, Share / Print uses native sharing when available and
   falls back to printing the reflowed preview, which may paginate differently.
+- **A Word download fails:** check the displayed error and internet connection.
+  The Word library must load from unpkg, and every selected project image must
+  be available. Reload the viewer and try again. The PDF remains available
+  independently.
 - **An image or icon is missing:** check the browser network panel and the
   exact path and capitalization. Project images must exist in the repository;
   Bootstrap Icons and the font require their external providers.
@@ -373,4 +414,6 @@ original details and license are available from the
 Font Awesome files retain their embedded attribution and the
 `assets/fontawesome/LICENSE.txt` license. jsPDF is bundled in
 `assets/js/jspdf.umd.min.js`; Bootstrap Icons and the Inter font are loaded from
-their external providers.
+their external providers. Word downloads load the MIT-licensed
+[docx library, version 9.5.1](https://www.npmjs.com/package/docx/v/9.5.1)
+from unpkg.

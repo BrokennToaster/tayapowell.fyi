@@ -299,6 +299,7 @@
 .resume-top-bar .top-bar-cta[data-contact-toggle] {
 	font-size: 1.2rem;
 }
+.resume-top-bar .top-bar-cta[data-contact-toggle] > i { display: none; }
 .bottom-contact-links,
 .top-contact-links {
 	display: flex;
@@ -395,6 +396,32 @@
 .resume-top-bar .top-contact-details:not([hidden]) {
 	flex: 0 0 auto;
 	margin-left: 0;
+}
+@media screen and (max-width: 270px) {
+	.resume-top-bar .top-bar-inner { position: relative; }
+	.resume-top-bar .top-bar-cta[data-contact-toggle] {
+		width: 44px;
+		height: 44px;
+		padding: 0;
+	}
+	.resume-top-bar .top-bar-cta[data-contact-toggle] > i { display: inline; }
+	.resume-top-bar .top-bar-cta[data-contact-toggle] > span { display: none; }
+	.resume-top-bar .top-contact-details:not([hidden]) {
+		position: absolute;
+		top: calc(100% + 0.4rem);
+		right: 0;
+		z-index: 2;
+		width: max-content;
+		max-width: calc(100vw - 3rem);
+		padding: 0.25rem 0.2rem 0.25rem 0.3rem;
+	}
+	.top-contact-links { flex-direction: column; font-size: clamp(0.6rem, 4.7vw, 0.8rem); line-height: 1.2; }
+	.top-contact-links i { display: none; }
+	.top-contact-links a { white-space: nowrap; }
+}
+@media screen and (max-width: 220px) {
+	.resume-top-bar .top-contact-details:not([hidden]) { flex-direction: column; }
+	.top-contact-hide { align-self: stretch; }
 }
 
 /* back-to-top.js toggles is-visible; the button remains out of view otherwise. */
