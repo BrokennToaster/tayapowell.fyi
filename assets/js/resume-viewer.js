@@ -6,20 +6,20 @@
  *
  * Follow the resume editing and checking steps in README.md.
  * When changing how the PDF is made, change pdfTemplateVersion below so
- * browsers make a new PDF. Also update this script's ?v= in index.html.
+ * browsers make a new PDF. Also update this script's ?v= in both site pages.
  */
 (() => {
 	if (!new URLSearchParams(window.location.search).has("resume-viewer")) {
 		// A script-opened viewer can close itself when returning to this tab.
-		const button = document.querySelector(".resume-print-button");
-		if (button) {
-			button.addEventListener("click", (event) => {
-				const opened = window.open(button.href, "resume-viewer-tab");
+		document.querySelectorAll(".resume-print-button, [data-resume-viewer]").forEach((link) => {
+			link.addEventListener("click", (event) => {
+				if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+				const opened = window.open(link.href, "resume-viewer-tab");
 				if (opened) {
 					event.preventDefault();
 				}
 			});
-		}
+		});
 		return;
 	}
 

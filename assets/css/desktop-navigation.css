@@ -121,7 +121,7 @@
 	font: 600 0.8rem Inter, sans-serif;
 }
 .desktop-contact-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 0.85rem; min-width: 0; }
-.desktop-contact-details a { color: #fff; font-weight: 600; overflow-wrap: anywhere; }
+.desktop-contact-details a { color: #fff; font-weight: 600; overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 0.15em; }
 .desktop-contact-close {
 	display: inline-flex;
 	align-items: center;

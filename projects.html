@@ -24,18 +24,20 @@
 		<!-- Data must load before the renderer. All scripts are deferred and
 		     execute in order; bump an edited file's ?v= to refresh browser caches. -->
 		<script defer src="assets/fontawesome/js/all.js"></script>
+		<script defer src="assets/js/contact-reveal.js?v=20261201-5"></script>
+		<script defer src="assets/js/resume-viewer.js?v=20261201-12"></script>
 		<script defer src="assets/js/back-to-top.js?v=20261113-2"></script>
 		<script defer src="assets/js/projects-data.js?v=20261201-8"></script>
 		<script defer src="assets/js/projects.js?v=20261201-3"></script>
 		<script defer src="assets/js/portfolio-pdf.js?v=20261201-5"></script>
-		<script defer src="assets/js/desktop-navigation.js?v=20261201-7"></script>
+		<script defer src="assets/js/desktop-navigation.js?v=20261201-8"></script>
 
 		<!-- Styles are layered in order: compiled theme, shared overrides,
 		     then project-specific layout and responsive gallery rules. -->
 		<link id="theme-style" rel="stylesheet" href="assets/css/shine.css">
-		<link rel="stylesheet" href="assets/css/resume-overrides.css?v=20261201-3">
+		<link rel="stylesheet" href="assets/css/resume-overrides.css?v=20261201-4">
 		<link rel="stylesheet" href="assets/css/projects.css?v=20261201-5">
-		<link rel="stylesheet" href="assets/css/desktop-navigation.css?v=20261201-6">
+		<link rel="stylesheet" href="assets/css/desktop-navigation.css?v=20261201-7">
 	</head>
 
 	<body class="light-mode">
@@ -85,8 +87,17 @@
 			<h2 id="projects-contact-heading">Interested in working together?</h2>
 			<p>Get in touch to discuss an opportunity or project.</p>
 			<div class="bottom-action-buttons">
-				<a class="btn btn-primary" href="index.html#get-in-touch">Contact Me</a>
-				<a class="btn btn-primary" href="index.html">View Resume</a>
+				<div class="bottom-contact">
+					<button class="btn btn-primary" type="button" data-contact-toggle data-contact-bottom aria-controls="bottom-contact-details" aria-expanded="false">Contact Me</button>
+					<div id="bottom-contact-details" class="bottom-contact-details" hidden>
+						<div class="bottom-contact-links"></div>
+						<button class="bottom-contact-hide" type="button" data-contact-toggle aria-controls="bottom-contact-details" aria-expanded="true" aria-label="Hide contact information"><span aria-hidden="true"></span></button>
+					</div>
+				</div>
+				<div class="bottom-view-buttons">
+					<a class="btn btn-primary" href="index.html?resume-viewer=1&amp;resume-version=20261106-4" target="_blank" data-resume-viewer>View Resume</a>
+					<a class="btn btn-primary" href="index.html">Back to Resume</a>
+				</div>
 			</div>
 		</section>
 		<footer class="footer text-center py-4">

@@ -34,10 +34,6 @@
 	let isFloating = false;
 	let wasExpandedBeforePrint = false;
 
-	if (!contactDetails || revealButtons.length === 0) {
-		return;
-	}
-
 	function addContactLink(container, label, iconName, href, value) {
 		const row = document.createElement("div");
 		const link = document.createElement("a");
@@ -106,6 +102,12 @@
 	}
 	bottomButton?.addEventListener("click", () => setBottomExpanded(true));
 	bottomHide?.addEventListener("click", () => setBottomExpanded(false));
+	setBottomExpanded(true);
+
+	if (!contactDetails || revealButtons.length === 0) {
+		return;
+	}
+
 	topHide?.addEventListener("click", () => setExpanded(false));
 
 	revealButtons.forEach((button) => {
@@ -127,7 +129,6 @@
 	};
 	updateAutomaticContact();
 	mobileContact.addEventListener("change", updateAutomaticContact);
-	setBottomExpanded(true);
 
 	// Show contact details on the printed page, then restore the previous state.
 	window.addEventListener("beforeprint", () => {

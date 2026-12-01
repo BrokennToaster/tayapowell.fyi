@@ -235,6 +235,8 @@
 	color: #405677;
 	font-weight: 600;
 	overflow-wrap: normal;
+	text-decoration: underline;
+	text-underline-offset: 0.15em;
 	word-break: normal;
 }
 .resume-contact-reveal:not([hidden]) {
@@ -311,7 +313,7 @@
 	line-height: 1.35;
 }
 .bottom-contact-links a,
-.top-contact-links a { color: #fff; font-weight: 600; overflow-wrap: anywhere; }
+.top-contact-links a { color: #fff; font-weight: 600; overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 0.15em; }
 .bottom-contact-hide,
 .top-contact-hide {
 	display: inline-flex;

@@ -270,12 +270,5 @@
 	}
 	window.addEventListener("scroll", scheduleUpdate, { passive: true });
 	window.addEventListener("resize", scheduleUpdate);
-	document.querySelectorAll("[data-resume-viewer]").forEach((link) => {
-		link.addEventListener("click", (event) => {
-			if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-			event.preventDefault();
-			viewer.click();
-		});
-	});
 	update();
 })();

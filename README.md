@@ -132,8 +132,11 @@ information there.
   starts open and operates independently.
   Both generated PDFs include the same contact details. Contact fragments are
   obfuscated, not encrypted: the displayed details are publicly accessible.
-- The project page ends with a contact action linking to `#get-in-touch` on
-  the resume, where contact details are shown by default.
+- The project page also shows the contact details at the bottom by default.
+  Its hide and reopen controls work locally without leaving the project page.
+  Email and phone links are underlined in the contact controls on both pages.
+  At the bottom of either page, View Resume opens the resume PDF viewer; the
+  project page also has a separate Back to Resume link to the website.
 - The down-arrow shortcut appears after scrolling and leads to the bottom
   actions; it disappears when those actions enter the viewport. The up arrow
   appears above it after scrolling farther.
@@ -271,7 +274,7 @@ Regeneration alone is not a substitute for this review.
   original four projects remain attached to those projects after reordering.
 - Keep the contact details in `assets/js/contact-reveal.js` current; both PDF
   generators use its decoded values. After changing that script, update its
-  `?v=` in both `index.html` and `portfolio-viewer.html`.
+  `?v=` in `index.html`, `projects.html`, and `portfolio-viewer.html`.
 - After editing project or PDF data, update the corresponding script's `?v=`
   in both `projects.html` and `portfolio-viewer.html` when applicable.
   Download the PDF and inspect every page for legibility,
@@ -289,6 +292,8 @@ Regeneration alone is not a substitute for this review.
   spacing when their container is too narrow for one row; update that rule in
   `assets/css/resume-overrides.css` if the number of links changes. On phones,
   the enhanced navigation remains a collapsible menu.
+- `assets/js/resume-viewer.js` handles the resume viewer links on both pages
+  and reuses the same viewer tab. Keep its cache version in both pages in sync.
 - `assets/js/desktop-navigation.js` and `assets/css/desktop-navigation.css`
   add floating counterparts after the original controls scroll out of view,
   including Back to Resume on the projects page.
@@ -362,7 +367,8 @@ There is no automated test runner. Before publishing, verify:
    top bar. Check the Sections menu, sticky actions, keyboard focus and Escape,
    and the contact reveal before and after returning to the top. Confirm the
    mobile top panel, automatically opened floating contact strip, links, and
-   hide controls work, and floating controls are absent in print.
+   hide controls work, and floating controls are absent in print. Check that
+   each page's bottom contact details start open and can be hidden and reopened.
 9. Download both Word files and open them in Word. Check their page counts,
    editable text, contact links, portfolio images, captions, and project links.
 
