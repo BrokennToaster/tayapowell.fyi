@@ -354,11 +354,11 @@
 				window.wordDocuments.download(downloadWord, "Taya_Powell_Project_Portfolio.docx",
 					(docx) => window.wordDocuments.portfolio(docx, projects, wordContent, images, gallerySizes, window.getResumeContactDetails()));
 			});
-			downloadWord.hidden = false;
 			if (isMobileDevice) {
 				setupSharePrint(pdfBlob);
 				sharePrint.hidden = false;
 			} else {
+				downloadWord.hidden = false;
 				downloadLink.hidden = false;
 				openPdf.hidden = false;
 			}

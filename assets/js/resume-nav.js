@@ -39,6 +39,7 @@
 	// Returning focus makes the menu easy to dismiss with a keyboard.
 	document.addEventListener("keydown", (event) => {
 		if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
+			event.preventDefault();
 			setOpen(false);
 			toggle.focus();
 		}

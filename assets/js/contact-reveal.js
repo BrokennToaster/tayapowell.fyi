@@ -26,8 +26,12 @@
 	const topLinks = topDetails?.querySelector(".top-contact-links");
 	const topHide = topDetails?.querySelector(".top-contact-hide");
 	const topButton = document.querySelector(".top-bar [data-contact-toggle]");
+	const mobileContact = matchMedia("(max-width: 767.98px)");
 	let isExpanded = false;
 	let wantsExpanded = true;
+	// On mobile the top panel starts closed, independently of the floating default.
+	let topOpened = false;
+	let isFloating = false;
 	let wasExpandedBeforePrint = false;
 
 	if (!contactDetails || revealButtons.length === 0) {
@@ -53,7 +57,10 @@
 		const restoreTopFocus = expanded
 			? document.activeElement === topButton
 			: topDetails?.contains(document.activeElement);
-		if (rememberChoice) wantsExpanded = expanded;
+		if (rememberChoice) {
+			wantsExpanded = expanded;
+			topOpened = expanded;
+		}
 		isExpanded = expanded;
 		contactDetails.replaceChildren();
 
@@ -68,11 +75,11 @@
 		}
 		if (topDetails && topLinks) {
 			topLinks.replaceChildren(...Array.from(contactDetails.childNodes, (node) => node.cloneNode(true)));
-			topDetails.hidden = !expanded;
+			topDetails.hidden = !expanded || (mobileContact.matches && isFloating);
 		}
 
 		revealButtons.forEach((button) => {
-			button.setAttribute("aria-expanded", String(expanded));
+			button.setAttribute("aria-expanded", String(expanded && !(mobileContact.matches && isFloating)));
 		});
 		if (restoreTopFocus) (expanded ? topHide : topButton)?.focus({ preventScroll: true });
 		// Desktop navigation mirrors the actual links and reveal state after this update.
@@ -107,12 +114,19 @@
 		});
 	});
 	window.setResumeContactExpanded = setExpanded;
-	// On very narrow screens, start with an icon instead of squeezing the links.
-	const narrowContact = matchMedia("(max-width: 270px)");
-	setExpanded(!narrowContact.matches, false);
-	narrowContact.addEventListener("change", (event) => {
-		setExpanded(!event.matches && wantsExpanded, false);
-	});
+	function updateAutomaticContact() {
+		const expanded = mobileContact.matches
+			? (isFloating ? wantsExpanded : topOpened)
+			: wantsExpanded;
+		setExpanded(expanded, false);
+	}
+	window.setResumeContactFloating = (floating) => {
+		if (isFloating === floating) return;
+		isFloating = floating;
+		updateAutomaticContact();
+	};
+	updateAutomaticContact();
+	mobileContact.addEventListener("change", updateAutomaticContact);
 	setBottomExpanded(true);
 
 	// Show contact details on the printed page, then restore the previous state.

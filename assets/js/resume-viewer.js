@@ -655,8 +655,10 @@
 	body { background: #e9edf2; color: #202a38; font-family: Arial, Helvetica, "Helvetica Neue", sans-serif; font-size: 13.5px; line-height: 1.45; }
 	.viewer-bar { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 20px; background: #111820; color: #fff; box-shadow: 0 2px 10px rgba(17, 24, 32, 0.35); }
 	.viewer-bar .brand { font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
-	.viewer-actions { display: flex; flex: 1 1 100%; flex-wrap: wrap; gap: 10px; }
-	#resume-back-btn { margin-left: auto; }
+	.viewer-actions { display: flex; flex: 1 1 100%; align-items: flex-start; gap: 10px; }
+	.viewer-primary-actions { display: flex; flex: 1 1 0; min-width: 0; flex-wrap: wrap; gap: 10px; }
+	.viewer-primary-actions > .vb-btn { max-width: 100%; overflow-wrap: anywhere; text-align: center; }
+	#resume-back-btn { flex: 0 1 auto; min-width: 0; max-width: 45%; text-align: center; }
 	.vb-btn { display: inline-flex; align-items: center; justify-content: center; padding: 9px 16px; border: 1px solid transparent; border-radius: 6px; font-family: Arial, Helvetica, sans-serif; font-size: 14px; font-weight: 700; line-height: normal; text-decoration: none; cursor: pointer; }
 	.vb-btn.primary { background: #fe655c; border-color: #fe655c; color: #111820; }
 	.vb-btn.ghost { background: transparent; color: #fff; border-color: #53617a; }
@@ -686,11 +688,13 @@
 	.entry-location { margin: 2px 0 0; color: #58677a; font-size: 12px; }
 	.edu-line { margin: 0; font-size: 13px; }
 	.education-entry .bullet-list { margin-top: 6px; }
+	@media (max-width: 700px) {
+		.viewer-actions, .viewer-primary-actions { gap: 6px; }
+		.vb-btn { padding: 8px 10px; font-size: 12px; }
+	}
 	@media (max-width: 640px) {
 		.viewer-bar { padding: 8px 10px; gap: 8px; }
 		.viewer-bar .brand { font-size: 11px; }
-		.viewer-actions { gap: 6px; }
-		.vb-btn { padding: 8px 10px; font-size: 12px; }
 		.resume-sheet { margin: 0; padding: 18px 14px; box-shadow: none; }
 		.resume-header h1 { font-size: 22px; }
 		.entry-head { flex-wrap: wrap; gap: 2px 16px; }
@@ -701,10 +705,20 @@
 		.entry-head { display: block; }
 		.entry-date, .entry-type { display: block; margin-top: 2px; }
 	}
+	@media (max-width: 415px) {
+		.viewer-actions:has(#resume-download-word:not([hidden])) { flex-direction: column-reverse; }
+		.viewer-actions:has(#resume-download-word:not([hidden])) .viewer-primary-actions { flex: auto; width: 100%; }
+		.viewer-actions:has(#resume-download-word:not([hidden])) #resume-back-btn { align-self: flex-end; max-width: 100%; }
+	}
+	@media (max-width: 280px) {
+		.viewer-actions { flex-direction: column-reverse; }
+		.viewer-primary-actions { flex: auto; width: 100%; }
+		#resume-back-btn { align-self: flex-end; max-width: 100%; }
+	}
 	@media (max-width: 180px) {
 		.viewer-bar { padding: 6px; gap: 4px; }
 		.viewer-bar .brand { font-size: 8px; letter-spacing: 0; }
-		.viewer-actions { gap: 4px; }
+		.viewer-actions, .viewer-primary-actions { gap: 4px; }
 		.vb-btn { padding: 6px; font-size: 9px; }
 		.resume-sheet { padding: 8px; }
 		.resume-header h1 { font-size: 14px; letter-spacing: 0; }
@@ -805,10 +819,12 @@
 <div class="viewer-bar">
 	<span class="brand">${esc(content.name)} &mdash; Resume</span>
 	<div class="viewer-actions">
-		${pdfDataUrl ? `<a class="vb-btn primary" id="resume-download-btn" href="${esc(pdfDataUrl)}" download="${esc(downloadName)}">Download PDF</a>` : `<span class="vb-btn primary disabled" title="The PDF could not be generated in this browser. Use Print to save a PDF instead.">Download PDF</span>`}
-		<button class="vb-btn primary" id="resume-print-btn" type="button"${pdfUrl ? " hidden" : ""}>Print</button>
-		<button class="vb-btn primary" id="resume-download-word" type="button">Download Word (.docx)</button>
-		${pdfUrl ? `<a class="vb-btn ghost" id="resume-open-pdf" href="${esc(pdfUrl)}" target="_blank" rel="noopener">Open PDF / Print</a>` : ""}
+		<div class="viewer-primary-actions">
+			${pdfDataUrl ? `<a class="vb-btn primary" id="resume-download-btn" href="${esc(pdfDataUrl)}" download="${esc(downloadName)}">Download PDF</a>` : `<span class="vb-btn primary disabled" title="The PDF could not be generated in this browser. Use Print to save a PDF instead.">Download PDF</span>`}
+			<button class="vb-btn primary" id="resume-print-btn" type="button"${pdfUrl ? " hidden" : ""}>Print</button>
+			<button class="vb-btn primary" id="resume-download-word" type="button" hidden>Download Word (.docx)</button>
+			${pdfUrl ? `<a class="vb-btn ghost" id="resume-open-pdf" href="${esc(pdfUrl)}" target="_blank" rel="noopener">Open PDF / Print</a>` : ""}
+		</div>
 		<a class="vb-btn ghost" id="resume-back-btn" href="${esc(siteUrl)}">Back to Website</a>
 	</div>
 </div>
@@ -830,6 +846,7 @@ ${pageSvg}
 	(function () {
 		var printBtn = document.getElementById("resume-print-btn");
 		var openPdf = document.getElementById("resume-open-pdf");
+		var wordBtn = document.getElementById("resume-download-word");
 		var dl = document.getElementById("resume-download-btn");
 		var dlName = (dl && dl.getAttribute("download")) || "Resume.pdf";
 		var cachedBlob = null;
@@ -838,6 +855,7 @@ ${pageSvg}
 		var isTouch = /Android|iPhone|iPad|iPod/i.test(ua)
 			|| (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
 			|| !!(navigator.userAgentData && navigator.userAgentData.mobile);
+		if (!isTouch && wordBtn) wordBtn.hidden = false;
 		if (isTouch && printBtn) {
 			printBtn.textContent = "Share / Print";
 			printBtn.hidden = false;

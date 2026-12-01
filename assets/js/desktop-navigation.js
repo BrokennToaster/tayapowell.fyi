@@ -121,7 +121,8 @@
 		}
 	});
 	document.addEventListener("keydown", (event) => {
-		if (event.key === "Escape" && !links.hidden) {
+		if (event.key === "Escape" && !event.defaultPrevented && !links.hidden) {
+			event.preventDefault();
 			wantsOpen = false;
 			setOpen(false);
 			toggle.focus();
@@ -192,7 +193,10 @@
 			floatingContact.focus({ preventScroll: true });
 		});
 		document.addEventListener("keydown", (event) => {
-			if (event.key === "Escape" && !floatingDetails.hidden) closeContact.click();
+			if (event.key === "Escape" && !event.defaultPrevented && !floatingDetails.hidden) {
+				event.preventDefault();
+				closeContact.click();
+			}
 		});
 		const contactLinks = document.createElement("div");
 		contactLinks.className = "desktop-contact-links";
@@ -215,6 +219,9 @@
 		fitRail();
 		const showRail = railThreshold.getBoundingClientRect().bottom <= 0;
 		const showActions = topBar.getBoundingClientRect().bottom <= 0;
+		const movingTopFocus = showActions && mobileLayout.matches
+			&& document.querySelector(".top-contact-details")?.contains(document.activeElement);
+		if (floatingDetails) window.setResumeContactFloating(showActions);
 		if (!showRail && !rail.hidden) {
 			if (rail.contains(document.activeElement)) {
 				const original = document.querySelector(".resume-nav-toggle") || sourceNav.querySelector("a");
@@ -247,6 +254,12 @@
 			floatingContact.hidden = showDetails && !matchMedia("(max-width: 270px)").matches;
 			contactWrap.hidden = Boolean(bottomVisible);
 			floatingContact.setAttribute("aria-expanded", String(!floatingDetails.hidden));
+			if (movingTopFocus) {
+				const target = bottomVisible
+					? bottomContact.querySelector(".bottom-contact-hide:not([hidden]), [data-contact-bottom]:not([hidden])")
+					: (showDetails ? floatingDetails.querySelector(".desktop-contact-close") : floatingContact);
+				target?.focus({ preventScroll: true });
+			}
 		}
 	}
 	let scheduled = false;

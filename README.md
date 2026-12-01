@@ -67,17 +67,22 @@ a download. It makes one letter-size page per project and uses the same text
 and images for the phone preview. In-progress pages are labeled and use the
 last highlight for next steps.
 
-Both viewers also offer **Download Word (.docx)**. The resume uses editable
-paragraphs and indented dash lists. The portfolio includes the selected images,
-captions, and project links. Both follow the PDFs' fonts and page structure,
-but their layouts are not identical. Changes to content or a different Word
-version can affect page breaks. Open each download and check its appearance
-before sending it.
+Both viewers also offer **Download Word (.docx)** on desktop. The resume uses
+editable paragraphs and indented dash lists. The portfolio includes the selected
+images, captions, and project links. Both follow the PDFs' fonts and page
+structure, but their layouts are not identical. Changes to content or a
+different Word version can affect page breaks. Open each download and check its
+appearance before sending it.
 
-On desktop, both viewers put Download PDF first, followed by Download Word,
-Open PDF / Print, and a return link. Open PDF / Print opens the same PDF in a
-new tab, where the browser's PDF controls can print it. On phones and tablets,
-Share / Print sends the PDF to the device's share sheet when available. If the
+On desktop, the resume viewer lists Download PDF, Download Word, Open PDF /
+Print, and the return link from left to right. The portfolio viewer reverses
+this order, placing Download PDF on the right near the button that opens the
+viewer. The buttons become compact before wrapping. When they wrap, each return
+link stays at the top on the opposite side. On very narrow screens it gets its
+own row so the other buttons remain readable. Open PDF / Print opens the same
+PDF in a new tab, where the browser's PDF controls can print it. On phones and
+tablets, Share / Print sends the PDF to the device's share sheet when available;
+the Word button is hidden because the download is unreliable there. If the
 resume PDF cannot be made, the resume viewer still offers its browser Print
 fallback.
 
@@ -117,19 +122,18 @@ information there.
   The section menu can be opened at any width, overlaying the page when the
   margin is too narrow. The open menu has a Hide menu control that restores
   the tab. When the menu overlays the page, clicking or tapping outside it
-  also closes it.
+  also closes it. Escape closes an open menu without also hiding the contact
+  strip.
 - The resume's top contact control sits opposite View/Print Resume when there
-  is room, or wraps beneath it without overlapping the profile photo.
-  The top, floating, and bottom contact controls normally start expanded with
-  the Google Voice number and email, with icons and a hide control. At widths
-  of 270px or less, the top and floating controls start collapsed and can open
-  over the page. Widening the window restores them unless the visitor chose to
-  hide them; reopening them restores the automatic behavior. The top and
-  floating controls share state; the bottom control operates independently.
+  is room. On mobile it starts closed and opens a large panel over the page;
+  the floating contact strip opens automatically after scrolling. On desktop
+  the top and floating controls start open. Hiding either control keeps the
+  floating details closed until the visitor reopens them. The bottom control
+  starts open and operates independently.
   Both generated PDFs include the same contact details. Contact fragments are
   obfuscated, not encrypted: the displayed details are publicly accessible.
 - The project page ends with a contact action linking to `#get-in-touch` on
-  the resume, where visitors can open the contact details.
+  the resume, where contact details are shown by default.
 - The down-arrow shortcut appears after scrolling and leads to the bottom
   actions; it disappears when those actions enter the viewport. The up arrow
   appears above it after scrolling farther.
@@ -294,7 +298,9 @@ Regeneration alone is not a substitute for this review.
   delegate ordinary clicks to the original links to preserve their named-tab
   behavior. `contact-reveal.js` emits `resume-contact-change` after updating
   the original contact links; the floating panel mirrors those links and
-  starts open unless the top control has been hidden or the screen is very narrow.
+  opens automatically unless the visitor has hidden it. On mobile, the top
+  control starts closed and opens a large panel without changing the compact
+  floating panel.
   Original controls remain in place, focus returns to an available control
   when floating controls disappear, and floating controls are hidden for print.
 - `assets/js/projects.js` renders cards from project data and controls image
@@ -355,8 +361,8 @@ There is no automated test runner. Before publishing, verify:
 8. On both pages at 768px and wider, scroll past the original navigation and
    top bar. Check the Sections menu, sticky actions, keyboard focus and Escape,
    and the contact reveal before and after returning to the top. Confirm the
-   mobile floating icons, contact links, and hide controls work, and floating
-   controls are absent in print.
+   mobile top panel, automatically opened floating contact strip, links, and
+   hide controls work, and floating controls are absent in print.
 9. Download both Word files and open them in Word. Check their page counts,
    editable text, contact links, portfolio images, captions, and project links.
 
