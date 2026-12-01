@@ -1,13 +1,12 @@
 /*
  * The same script has two modes, selected by ?resume-viewer in the URL:
- * - Main page: coordinate opening and closing the separate viewer tab.
- * - Viewer: read the latest resume, build a printable HTML view, and generate
+ * - Main page: open the resume in a separate tab.
+ * - Viewer: read the latest resume, build a printable page, and generate
  *   or reuse a one-page PDF. The source content lives in index.html.
  *
- * Follow the resume editorial and validation procedure in README.md when
- * changing source content or regenerating the resume after new material.
- * When changing PDF layout or generation, increment pdfTemplateVersion so an
- * older cached PDF is not reused. Also bump this script's ?v= in index.html.
+ * Follow the resume editing and checking steps in README.md.
+ * When changing how the PDF is made, change pdfTemplateVersion below so
+ * browsers make a new PDF. Also update this script's ?v= in index.html.
  */
 (() => {
 	if (!new URLSearchParams(window.location.search).has("resume-viewer")) {
@@ -24,8 +23,8 @@
 		return;
 	}
 
-	// Letter-page geometry is measured in PDF points (72 points per inch).
-	// The template version is part of the cache fingerprint, not a date check.
+	// A letter-size page is 612 by 792 points (72 points per inch).
+	// The version helps decide whether a saved PDF is still current.
 	const pageWidth = 612;
 	const pageHeight = 792;
 	const margin = 28;
@@ -36,10 +35,10 @@
 	let lastFingerprint = "";
 	let lastPdfBlob = null;
 
-	// The selectors below are the contract with index.html. If its section IDs,
-	// job structure, or class names change, update these selectors too.
-	// Only marked experience bullets are used when any are marked; an attribute
-	// value overrides the website text. Otherwise the first three are used.
+	// Find the resume text in index.html. If section names, IDs, or the job
+	// markup change, update these lookups too. For each job, use bullets marked
+	// data-resume-pdf; its value can replace the website text. If none are
+	// marked, use that job's first three bullets.
 	function readPageContent(root = document) {
 		const text = (selector) => root.querySelector(selector)?.innerText.trim() || "";
 		const list = (selector) => Array.from(root.querySelectorAll(selector), (item) => item.innerText.trim());
@@ -117,9 +116,9 @@
 		return content;
 	}
 
-	// Fetch a fresh same-origin page before checking the PDF cache. A unique
-	// query parameter and no-store avoid reusing a stale response. If the fetch
-	// fails, the already-loaded page remains the fallback source.
+	// Get the latest website text before checking for a saved PDF. The extra
+	// URL value and no-store request help avoid an old copy. If the request
+	// fails, warn in the console and use the page that is already open.
 	async function readLatestPageContent() {
 		try {
 			const sourceUrl = new URL(window.location.href);
@@ -150,8 +149,8 @@
 		return `${content.role} | Product Development | Design & Prototyping`.toUpperCase();
 	}
 
-	// Measure text and collect drawing operations before creating the final PDF.
-	// prepareLayout() repeats this plan at a smaller scale until it fits one page.
+	// Work out where each line, heading, and link goes before drawing the PDF.
+	// prepareLayout() tries smaller sizes until everything fits on one page.
 	function createLayout(pdf, content, scale) {
 		const operations = [];
 		let y = 28;
@@ -361,8 +360,8 @@
 		return { operations, endY: y };
 	}
 
-	// Center the visible text vertically without changing its line breaks or
-	// the spacing between sections. Measure the same Arial glyphs as the preview.
+	// Center the text from top to bottom without changing its line breaks or
+	// section spacing. Measure the same Arial letters used in the preview.
 	function centerLayout(layout) {
 		const context = document.createElement("canvas").getContext("2d");
 		if (!context) throw new Error("Resume text could not be measured.");
@@ -398,7 +397,7 @@
 		layout.operations.forEach((operation) => { operation.y += offset; });
 	}
 
-	// Render the measured operations using jsPDF's text, link, and line primitives.
+	// Draw the measured text, links, and lines into the PDF.
 	function drawLayout(pdf, operations) {
 		operations.forEach((operation) => {
 			if (operation.type === "rule") {
@@ -473,7 +472,7 @@
 	}
 
 	// Use one measured layout for the PDF, full-width preview, and print view.
-	// If it cannot fit, retain the responsive HTML fallback rather than dropping content.
+	// If it cannot fit, keep the readable webpage instead of dropping content.
 	function prepareLayout(content) {
 		const { jsPDF } = window.jspdf || {};
 		if (!jsPDF) {
@@ -509,8 +508,8 @@
 		return pdf.output("blob");
 	}
 
-	// SVG uses the same text baselines, line breaks, and link bounds as jsPDF.
-	// Its scalable letter page is shown on desktop and used for browser printing.
+	// Draw the desktop preview using the same text positions and links as the
+	// PDF. This scalable page is also used for browser printing.
 	function renderLayoutSvg(layout) {
 		const esc = escapeHtml;
 		const text = (value, x, y, size, color, options = {}) => {
@@ -562,8 +561,9 @@
 		return `<svg class="resume-page" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${pageWidth} ${pageHeight}" font-family="Arial, Helvetica, sans-serif" aria-label="Resume">${elements}</svg>`;
 	}
 
-	// Cache identity includes both normalized resume content and template version.
-	// SHA-256 is preferred; the smaller fallback hash supports older browsers.
+	// Create a short identifier from the resume text and PDF version. A match
+	// means the saved PDF can be reused. The second method supports browsers
+	// without the first method.
 	async function getContentFingerprint(content) {
 		const source = JSON.stringify({ version: pdfTemplateVersion, content });
 		if (window.crypto?.subtle && window.TextEncoder) {
@@ -597,9 +597,9 @@
 		return new Blob([bytes], { type: "application/pdf" });
 	}
 
-	// First check the in-memory PDF, then persistent browser storage. A matching
-	// fingerprint permits reuse; any content or template change regenerates it.
-	// If storage is unavailable, the in-memory PDF still works for this view.
+	// Check the PDF kept in this tab, then the one saved in the browser.
+	// Reuse it only if the identifier matches; otherwise make a new one.
+	// If browser storage is unavailable, the PDF still works in this tab.
 	async function getCachedPdf(content, pdf, layout) {
 		const fingerprint = await getContentFingerprint(content);
 		if (fingerprint === lastFingerprint && lastPdfBlob) {
@@ -647,8 +647,8 @@
 </body>
 </html>`;
 
-	// Desktop and print use the measured page; narrow screens and PDF failures
-	// retain a reflowing HTML resume that can be read without sideways scrolling.
+	// Desktop and print use the measured page. Phones and PDF failures use a
+	// webpage that rearranges the text to avoid sideways scrolling.
 	const resumeViewCss = `
 	* { box-sizing: border-box; }
 	html, body { margin: 0; padding: 0; }

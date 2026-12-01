@@ -1,26 +1,29 @@
 /*
- * Add a project object at the TOP of this array (newest first). Keep the comma
- * between objects. `id` and `title` are required; use lowercase letters,
- * numbers, and hyphens for ids. Keep each id unique and
- * unchanged so links continue to work when projects are reordered.
+ * Order completed projects in window.PROJECTS by relevance and impact.
+ * Add ongoing work to window.PROJECTS_IN_PROGRESS below; it uses the same
+ * fields and appears after completed work in the downloadable portfolio.
+ * Each project is an entry between { and }; keep commas between entries.
+ * Every entry needs an `id` and `title`. Use lowercase letters, numbers, and
+ * hyphens for IDs, and never reuse an ID or change it when reordering projects.
  * The part of a title after ": " appears as a subtitle.
  *
  *   title, type, date, context   - short text
  *   problem, objective, impact   - short paragraphs
- *   functions, details           - arrays of bullet strings
- *   stats                        - [{ value, label }] headline metrics row
- *   sections                     - [{ label, text, items: [bullets], images: [...] }] report-style groups;
- *                                  put images in the section they illustrate
- *                                  Optional `stack` promotes a short image group to a gallery;
- *                                  `layout` selects a gallery layout defined in projects.css.
- *   hero, images                 - image arrays; hero follows the intro, images is the closing gallery
- *   tags                         - array of short labels
- *   gallery image                - { src, alt, caption, newRow }; `newRow` starts a desktop gallery row.
- *   portfolioPdf                - { title, summary, highlights, images }; curated
- *                                  one-page application portfolio content.
+ *   functions, details           - lists of bullet text
+ *   stats                        - [{ value, label }] for the numbers at the top
+ *   sections                     - [{ label, text, items: [bullets], images: [...] }];
+ *                                  put images in the section they explain.
+ *                                  `stack: true` places a short image group below its text;
+ *                                  `layout` chooses an arrangement from projects.css.
+ *   hero, images                 - image lists after the intro and at the end
+ *   tags                         - list of short labels
+ *   gallery image                - { src, alt, caption, newRow }; `src` is the file path,
+ *                                  `alt` describes the image for screen readers, and
+ *                                  `newRow: true` starts a new row on desktop.
+ *   portfolioPdf                 - { title, summary, highlights, images } for the PDF;
  *                                  images: [{ src, caption }] (one to six).
  *
- * Example (add this inside the array and replace its placeholder details):
+ * Example (add an entry inside the appropriate list and replace the details):
  *
  *   {
  *     id: "project-name",
@@ -47,50 +50,19 @@
  *     tags: ["CAD", "Prototyping"]
  *   },
  *
- * Use repository-relative paths and put image files in assets/images/projects/.
+ * Put image files in assets/images/projects/ and use paths like the example.
  * Three or more section images automatically form a gallery; set stack: true
  * to use the same presentation for one or two images. Layout options include
  * feature, pair, pair-narrow, fit, large, focus, justified, and justified-wide;
- * their sizing and breakpoints are defined in projects.css. Test the chosen
+ * their sizing and screen-width rules are in projects.css. Test the chosen
  * layout with the actual photos on both desktop and mobile.
  * Text is rendered as text, not HTML. After edits, update the ?v= value for
  * projects-data.js in projects.html and portfolio-viewer.html so returning
  * browsers load the new data.
- * For the downloadable portfolio, add a portfolioPdf object to every project.
- * Keep its claims and captions consistent with the full case study.
+ * Add portfolioPdf to every project. Keep its claims and captions consistent
+ * with the full project description.
  */
 window.PROJECTS = [
-	{
-		id: "ansol-containers",
-		title: "ANSOL Production Containers: 3D Scan-to-Model Package",
-		type: "Professional · REDD Engineering & Construction, Inc.",
-		date: "2025 - 2026",
-		portfolioPdf: {
-			title: "ANSOL Production Containers",
-			summary: "Rebuilt existing conditions for two portable production containers from 3D laser scans, creating as-built documentation before transport.",
-			highlights: [
-				"Processed point clouds and modeled the containers in AutoCAD Plant 3D.",
-				"Produced piping isometrics with bills of materials, updated P&IDs, and structural and architectural layouts.",
-				"Delivered client-ready drawing packages for both containers."
-			],
-			images: [
-				{ src: "assets/images/projects/ansol-redd-spotlight.jpg", caption: "REDD project spotlight featuring the container's as-built Plant 3D model." }
-			]
-		},
-		context: "Two portable production containers were scheduled for transport, and the client needed updated as-built documentation of their current condition.",
-		objective: "Convert 3D laser scan point clouds into verified AutoCAD Plant 3D as-built models and client-ready drawing packages for both containers prior to transport.",
-		hero: [
-			{ src: "assets/images/projects/ansol-redd-spotlight.jpg", alt: "REDD Engineering & Construction project spotlight showing the Plant 3D model of an ANSOL production container", caption: "REDD project spotlight: the as-built Plant 3D model of an ANSOL production container" }
-		],
-		functions: [
-			"Processed 3D laser scan point clouds and rebuilt existing conditions as updated Plant 3D models",
-			"Generated piping ISOs with Bills of Materials (BOMs)",
-			"Produced updated P&IDs",
-			"Produced structural and architectural layouts"
-		],
-		impact: "Delivered accurate, client-ready as-built documentation for both containers before they were moved.",
-		tags: ["AutoCAD Plant 3D", "3D Laser Scanning", "Point Clouds", "P&IDs", "Piping ISOs"]
-	},
 	{
 		id: "statics-demonstrations",
 		title: "Statics Lab Demonstrations: Hands-On Teaching Aids for ME 201",
@@ -409,6 +381,98 @@ window.PROJECTS = [
 			}
 		],
 		tags: ["Composites", "Carbon Fiber", "Vacuum Bagging", "Magnetics", "Cost Analysis", "Prototyping"]
+	},
+	{
+		id: "ansol-containers",
+		title: "ANSOL Production Containers: 3D Scan-to-Model Package",
+		type: "Professional · REDD Engineering & Construction, Inc.",
+		date: "2025 - 2026",
+		portfolioPdf: {
+			title: "ANSOL Production Containers",
+			summary: "Rebuilt existing conditions for two portable production containers from 3D laser scans, creating as-built documentation before transport.",
+			highlights: [
+				"Processed point clouds and modeled the containers in AutoCAD Plant 3D.",
+				"Produced piping isometrics with bills of materials, updated P&IDs, and structural and architectural layouts.",
+				"Delivered client-ready drawing packages for both containers."
+			],
+			images: [
+				{ src: "assets/images/projects/ansol-redd-spotlight.jpg", caption: "REDD project spotlight featuring the container's as-built Plant 3D model." }
+			]
+		},
+		context: "Two portable production containers were scheduled for transport, and the client needed updated as-built documentation of their current condition.",
+		objective: "Convert 3D laser scan point clouds into verified AutoCAD Plant 3D as-built models and client-ready drawing packages for both containers prior to transport.",
+		hero: [
+			{ src: "assets/images/projects/ansol-redd-spotlight.jpg", alt: "REDD Engineering & Construction project spotlight showing the Plant 3D model of an ANSOL production container", caption: "REDD project spotlight: the as-built Plant 3D model of an ANSOL production container" }
+		],
+		functions: [
+			"Processed 3D laser scan point clouds and rebuilt existing conditions as updated Plant 3D models",
+			"Generated piping ISOs with Bills of Materials (BOMs)",
+			"Produced updated P&IDs",
+			"Produced structural and architectural layouts"
+		],
+		impact: "Delivered accurate, client-ready as-built documentation for both containers before they were moved.",
+		tags: ["AutoCAD Plant 3D", "3D Laser Scanning", "Point Clouds", "P&IDs", "Piping ISOs"]
+	}
+];
+
+window.PROJECTS_IN_PROGRESS = [
+	{
+		id: "paper-tray-catchall",
+		title: "Paper Tray and Catch-All: A Modular 3D-Printed Organizer",
+		type: "Personal project",
+		portfolioPdf: {
+			title: "Paper Tray and Catch-All",
+			summary: "Design a paper tray with a catch-all above it, split into sections to fit a Bambu Lab X1 Carbon build plate.",
+			highlights: [
+				"Modeled in Shapr3D on an iPad, developing a permanent diagonal snap fit after considering a dovetail joint.",
+				"The first snap-fit test print fit well; the joint resists tension and sliding while allowing slight alignment adjustment. AI offered limited printer suggestions and idea feedback.",
+				"Continue testing print settings and a tray corner before printing the full organizer."
+			],
+			images: [
+				{ src: "assets/images/projects/paper-tray-stack-cad.jpg", caption: "Stacked paper and catch-all tray concept." },
+				{ src: "assets/images/projects/paper-tray-top-cad.jpg", caption: "Tray concept with diagonal split." },
+				{ src: "assets/images/projects/paper-tray-split-cad.jpg", caption: "Tray section with snap-fit connectors." },
+				{ src: "assets/images/projects/paper-tray-snap-section.jpg", caption: "Sectioned model of the snap-fit tester." },
+				{ src: "assets/images/projects/paper-tray-test-finish.jpg", caption: "Printed snap-fit sample." }
+			]
+		},
+		context: "Documents, artwork, and magazines collect on a side table, where loose everyday items tend to pile up on top of them.",
+		objective: "Design a paper tray with an attached catch-all tray above it, keeping papers accessible while giving loose items a place of their own.",
+		hero: [
+			{ src: "assets/images/projects/paper-tray-stack-cad.jpg", alt: "Shapr3D model of a catch-all tray positioned above a paper tray", caption: "Shapr3D concept: a catch-all tray above the paper tray" }
+		],
+		sections: [
+			{
+				label: "Designing for the printer",
+				text: "The complete tray is larger than the Bambu Lab X1 Carbon build plate, so I designed it in sections using Shapr3D on my iPad. I initially considered a diagonal dovetail joint for strength when lifting the tray, then developed diagonal snap fits instead.",
+				images: [
+					{ src: "assets/images/projects/paper-tray-top-cad.jpg", alt: "CAD view of a tray with a diagonal seam across its base", caption: "Tray concept with a diagonal split" },
+					{ src: "assets/images/projects/paper-tray-split-cad.jpg", alt: "CAD view of one tray section with three snap-fit connectors along the diagonal edge", caption: "Tray section with snap-fit connectors" }
+				]
+			},
+			{
+				label: "Snap-fit testing",
+				text: "The snap-fit design worked on the first test print, with an excellent fit. I liked the next print less after changing the settings, so I am comparing print settings to find the finish I want before printing the full tray.",
+				items: [
+					"The snap fit is designed as a permanent connection and has been very strong in tension. It could likely be snapped by bending, though not easily.",
+					"The joint resists sliding as intended, while allowing slight adjustment with some force to achieve precise alignment."
+				],
+				images: [
+					{ src: "assets/images/projects/paper-tray-snap-section.jpg", alt: "Sectioned CAD model showing the snap fit inside a two-piece test sample", caption: "Section view of the snap-fit tester" },
+					{ src: "assets/images/projects/paper-tray-snap-top.jpg", alt: "Top section view of the snap-fit tester and its diagonal joint", caption: "Snap-fit tester with the diagonal joint" },
+					{ src: "assets/images/projects/paper-tray-test-finish.jpg", alt: "White 3D-printed snap-fit test pieces joined along a diagonal seam", caption: "Printed snap-fit sample" },
+					{ src: "assets/images/projects/paper-tray-test-texture.jpg", alt: "Joined white snap-fit test pieces on a wooden surface, showing their different textures", caption: "Comparing the printed surfaces" }
+				]
+			},
+			{
+				label: "Next steps",
+				text: "Continue evaluating print settings and make a tray-corner test piece to assess the final surface finish instead of repeatedly printing only the snap-fit tester. The full tray has not yet been printed.",
+				items: [
+					"AI has been used lightly for printer-setting suggestions and to bounce ideas around."
+				]
+			}
+		],
+		tags: ["Shapr3D", "3D Printing", "Snap Fits", "Prototyping", "Personal Project"]
 	}
 ];
 

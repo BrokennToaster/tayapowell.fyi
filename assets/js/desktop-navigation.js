@@ -1,6 +1,6 @@
 /*
- * Keep the original navigation and actions in place. Compact
- * counterparts appear only after their originals have scrolled above the page.
+ * Keep the original menu and buttons in place. Smaller floating versions
+ * appear after the originals scroll above the screen.
  */
 (() => {
 	if (new URLSearchParams(location.search).has("resume-viewer")) return;
@@ -12,7 +12,7 @@
 	const portfolioLink = document.querySelector(".resume-portfolio-link");
 	if (!topBar || !sourceNav || !viewer) return;
 
-	// projects.js must render the project index before these links are copied.
+	// Copy the existing section links. projects.js must create its links first.
 	const rail = document.createElement("nav");
 	rail.className = "desktop-rail";
 	rail.setAttribute("aria-label", sourceNav.id === "project-index" ? "Project navigation" : "Resume navigation");
@@ -39,6 +39,20 @@
 			links.appendChild(portfolio);
 		}
 	});
+	const progressLink = document.querySelector(".project-progress-shortcut a");
+	if (progressLink) {
+		const link = document.createElement("a");
+		link.href = progressLink.href;
+		link.textContent = progressLink.textContent.trim();
+		links.appendChild(link);
+		document.querySelectorAll("#project-in-progress-index a").forEach((source) => {
+			const projectLink = document.createElement("a");
+			projectLink.className = "desktop-rail-subitem";
+			projectLink.href = source.getAttribute("href");
+			projectLink.textContent = source.querySelector(".project-index-title").textContent;
+			links.appendChild(projectLink);
+		});
+	}
 	if (resumeLink) {
 		const railResumeLink = document.createElement("a");
 		railResumeLink.href = resumeLink.href;
@@ -59,6 +73,7 @@
 	rail.append(toggle, links);
 	document.body.appendChild(rail);
 
+	// Keep the menu's visible state, screen-reader state, and keyboard focus in sync.
 	function setOpen(open, restoreFocus = true) {
 		if (!open && restoreFocus && !links.hidden && links.contains(document.activeElement)) {
 			toggle.hidden = false;
@@ -68,6 +83,7 @@
 		toggle.hidden = open;
 		links.hidden = !open;
 	}
+	// Open beside the page when there is enough room; otherwise use an overlay.
 	const mobileLayout = matchMedia("(max-width: 767.98px)");
 	const content = document.querySelector(".resume-wrapper");
 	const availableRailSpace = () => content ? Math.max(0, Math.floor(content.getBoundingClientRect().left) - 4) : 0;
@@ -112,6 +128,7 @@
 		}
 	});
 
+	// Create floating copies of the viewer, back-to-resume, and contact buttons.
 	const actions = document.createElement("div");
 	actions.className = "desktop-actions";
 	actions.hidden = true;
@@ -192,6 +209,8 @@
 	}
 	document.body.appendChild(actions);
 
+	// Show floating controls only after their original controls scroll offscreen.
+	// Move keyboard focus back to a visible control when a floating one hides.
 	function update() {
 		fitRail();
 		const showRail = railThreshold.getBoundingClientRect().bottom <= 0;

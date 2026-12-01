@@ -21,6 +21,21 @@ html {
 	margin: 0 0 1.75rem;
 	max-width: 46rem;
 }
+.project-progress-shortcut {
+	margin: 0 0 1.5rem;
+}
+.project-progress-shortcut .btn {
+	align-items: center;
+	display: inline-flex;
+	font-size: 0.95rem;
+	gap: 0.4rem;
+	min-height: 44px;
+	max-width: 100%;
+}
+#projects-in-progress,
+#project-in-progress-list .project-card {
+	scroll-margin-top: 4.5rem;
+}
 
 .top-bar #portfolio-viewer-open {
 	white-space: normal;
@@ -676,6 +691,11 @@ html {
 		grid-auto-columns: minmax(0, 1fr);
 		grid-auto-flow: column;
 		grid-template-columns: none;
+	}
+
+	#project-in-progress-index {
+		grid-auto-flow: row;
+		grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
 	}
 
 	.project-step.has-images .project-step-text {

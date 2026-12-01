@@ -1,4 +1,4 @@
-/* The originals remain in the document flow; these controls never resize content. */
+/* Floating controls leave the original buttons in place and do not resize the page. */
 .desktop-rail[hidden], .desktop-actions[hidden], .desktop-rail-toggle[hidden], .desktop-rail-links[hidden], .desktop-contact-details[hidden] {
 	display: none;
 }
@@ -50,6 +50,7 @@
 	line-height: 1.3;
 	text-decoration: none;
 }
+.desktop-rail-links a.desktop-rail-subitem { padding-left: 1.5rem; }
 .desktop-rail-links a:hover, .desktop-rail-links a:focus-visible {
 	background: #f5f7fa;
 	color: #d34b42;

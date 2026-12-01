@@ -1,14 +1,12 @@
 /*
- * Populate the contact controls and expose the same decoded values to the
- * resume and portfolio viewers.
+ * Fill the contact buttons and provide the same email and phone number to
+ * the resume and portfolio viewers.
  */
 (() => {
-	// Contact values are stored as scrambled fragments (split + reversed)
-	// and reassembled only at runtime, so raw-source regex finds no
-	// email/phone pattern and no single encoded blob to match against.
-	// This is obfuscation, not encryption: visitors can still inspect the values.
-	// To update a value, Base64-encode it, split that encoded string into
-	// fragments, and store the fragments in reverse order as shown below.
+	// The email and phone are split and rearranged to make casual scraping
+	// harder. This does not make them secret: visitors can still read them.
+	// To update a value, Base64-encode it, split the result into pieces, and
+	// store those pieces in reverse order as shown below.
 	const fragments = {
 		email: ["LnBvd2VsbEBnbWFpbC5jb20=", "dGF5YS5y"],
 		phone: ["OC0zNzIw", "NzM3LTIy"]
@@ -49,7 +47,7 @@
 		container.append(row);
 	}
 
-	// Rebuild the links when opening and synchronize the accessible button state.
+	// Rebuild the links when opening and update the buttons for screen readers.
 	function setExpanded(expanded) {
 		const restoreTopFocus = expanded
 			? document.activeElement === topButton
@@ -79,6 +77,7 @@
 		document.dispatchEvent(new CustomEvent("resume-contact-change", { detail: { expanded } }));
 	}
 
+	// The bottom contact button opens and closes independently of the top one.
 	function setBottomExpanded(expanded) {
 		if (!bottomDetails || !bottomLinks || !bottomButton || !bottomHide) return;
 		const restoreFocus = expanded

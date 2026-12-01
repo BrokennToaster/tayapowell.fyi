@@ -1,18 +1,19 @@
 ﻿/*
- * Render project-index links and case-study cards from window.PROJECTS.
- * projects.html loads projects-data.js first and provides #project-list and
- * #project-index. Text values become text nodes rather than HTML; change the
- * content in projects-data.js and the presentation in projects.css.
+ * Render project-index links and case-study cards from the project data.
+ * projects.html loads projects-data.js first and provides the completed and
+ * in-progress list and index containers. Text becomes text nodes, not HTML;
+ * edit content in projects-data.js and presentation in projects.css.
  */
 (function () {
 	var root = document.getElementById("project-list");
 	if (!root) return;
-	if (!Array.isArray(window.PROJECTS)) {
+	if (!Array.isArray(window.PROJECTS) || !Array.isArray(window.PROJECTS_IN_PROGRESS)) {
 		console.error("Project portfolio data could not be loaded.");
+		root.textContent = "Project portfolio data could not be loaded.";
 		return;
 	}
 	try {
-		window.validateProjectIds(window.PROJECTS);
+		window.validateProjectIds(window.PROJECTS.concat(window.PROJECTS_IN_PROGRESS));
 	} catch (error) {
 		console.error("Project portfolio data is invalid.", error);
 		root.textContent = "Project portfolio data contains an invalid or duplicate project ID.";
@@ -69,8 +70,8 @@
 		document.body.appendChild(overlay);
 	}
 
-	// Each image produces a figure and optional caption. newRow inserts a
-	// flex break for grouped desktop rows; CSS controls the mobile layout.
+	// Make each image and caption. newRow starts a new row on desktop;
+	// projects.css controls the arrangement on smaller screens.
 	function gallery(images, extraClass) {
 		var wrap = el("div", "project-gallery" + (extraClass ? " " + extraClass : ""));
 		images.forEach(function (image) {
@@ -116,8 +117,8 @@
 		return block;
 	}
 
-	// Keep numbered anchors for links in previously generated PDFs.
-	function render(project, index) {
+	// Keep the old numbered links working for previously downloaded PDFs.
+	function render(project, index, inProgress) {
 		var parts = splitTitle(project.title);
 		var card = el("article", "project-card");
 		card.id = project.id;
@@ -134,7 +135,7 @@
 		}
 
 		var head = el("header", "project-head");
-		head.appendChild(el("div", "project-number", pad(index + 1)));
+		head.appendChild(el("div", "project-number", inProgress ? "In Progress" : pad(index + 1)));
 		var headText = el("div", "project-head-text");
 		var meta = el("div", "project-meta");
 		[project.type, project.date].filter(Boolean).forEach(function (value) {
@@ -224,9 +225,9 @@
 		return card;
 	}
 
-	var nav = document.getElementById("project-index");
-	if (nav) {
-		window.PROJECTS.forEach(function (project, index) {
+	function renderIndex(projects, nav) {
+		if (!nav) return;
+		projects.forEach(function (project, index) {
 			var parts = splitTitle(project.title);
 			var link = el("a", "project-index-item");
 			link.href = "#" + project.id;
@@ -239,16 +240,25 @@
 		});
 	}
 
+	renderIndex(window.PROJECTS, document.getElementById("project-index"));
+	renderIndex(window.PROJECTS_IN_PROGRESS, document.getElementById("project-in-progress-index"));
+
 	window.PROJECTS.forEach(function (project, index) {
 		root.appendChild(render(project, index));
 	});
+	var progressRoot = document.getElementById("project-in-progress-list");
+	if (progressRoot) {
+		window.PROJECTS_IN_PROGRESS.forEach(function (project, index) {
+			progressRoot.appendChild(render(project, index, true));
+		});
+	}
 	if (location.hash) {
 		var target = document.getElementById(location.hash.slice(1));
 		if (target) {
 			var scrollToTarget = function () { target.scrollIntoView({ behavior: "instant" }); };
 			requestAnimationFrame(scrollToTarget);
-			// Gallery dimensions settle as images load; restore the initial fragment
-			// once they have loaded unless the visitor has already interacted.
+			// Images can move the page as they load. Return to the linked project
+			// after loading unless the visitor has already started navigating.
 			if (document.readyState !== "complete") {
 				var cancelRestore = function () { window.removeEventListener("load", scrollToTarget); };
 				["wheel", "touchstart", "pointerdown", "keydown", "hashchange"].forEach(function (name) {
@@ -270,6 +280,9 @@
 				}
 			});
 		}, { rootMargin: "0px 0px -8% 0px" });
-		root.querySelectorAll(".project-card").forEach(function (c) { c.classList.add("will-reveal"); io.observe(c); });
+		document.querySelectorAll("#project-list .project-card, #project-in-progress-list .project-card").forEach(function (card) {
+			card.classList.add("will-reveal");
+			io.observe(card);
+		});
 	}
 })();

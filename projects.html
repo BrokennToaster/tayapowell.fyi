@@ -25,17 +25,17 @@
 		     execute in order; bump an edited file's ?v= to refresh browser caches. -->
 		<script defer src="assets/fontawesome/js/all.js"></script>
 		<script defer src="assets/js/back-to-top.js?v=20261113-2"></script>
-		<script defer src="assets/js/projects-data.js?v=20261112-2"></script>
-		<script defer src="assets/js/projects.js?v=20261112-2"></script>
-		<script defer src="assets/js/portfolio-pdf.js?v=20261128-1"></script>
-		<script defer src="assets/js/desktop-navigation.js?v=20261128-1"></script>
+		<script defer src="assets/js/projects-data.js?v=20261201-8"></script>
+		<script defer src="assets/js/projects.js?v=20261201-3"></script>
+		<script defer src="assets/js/portfolio-pdf.js?v=20261201-2"></script>
+		<script defer src="assets/js/desktop-navigation.js?v=20261201-4"></script>
 
 		<!-- Styles are layered in order: compiled theme, shared overrides,
 		     then project-specific layout and responsive gallery rules. -->
 		<link id="theme-style" rel="stylesheet" href="assets/css/shine.css">
 		<link rel="stylesheet" href="assets/css/resume-overrides.css?v=20261128-9">
-		<link rel="stylesheet" href="assets/css/projects.css?v=20261111-4">
-		<link rel="stylesheet" href="assets/css/desktop-navigation.css?v=20261128-4">
+		<link rel="stylesheet" href="assets/css/projects.css?v=20261201-5">
+		<link rel="stylesheet" href="assets/css/desktop-navigation.css?v=20261201-2">
 	</head>
 
 	<body class="light-mode">
@@ -61,11 +61,18 @@
 						<div class="resume-body p-4 p-lg-5">
 							<section class="resume-section resume-projects-full">
 								<h3 class="resume-section-heading text-uppercase py-2 py-lg-3"><i class="resume-section-heading-icon bi bi-tools me-2"></i>Projects</h3>
-								<p class="project-intro">Selected engineering work, from professional as-built documentation to award-winning design projects. Each entry walks through the problem, the process, and the result.</p>
-								<!-- The renderer populates both containers using window.PROJECTS.
-								     The index points to stable project-card IDs. -->
+								<p class="project-intro">Selected engineering work, from professional as-built documentation to award-winning design projects, followed by work in progress.</p>
+								<p class="project-progress-shortcut"><a class="btn btn-primary" href="#projects-in-progress">View Projects in Progress <span aria-hidden="true">&rarr;</span></a></p>
+								<!-- The renderer builds each index and list from its matching
+								     project-data array, using stable project-card IDs. -->
 								<nav id="project-index" class="project-index" aria-label="Project index"></nav>
 								<div id="project-list" class="project-list"></div>
+								<section id="projects-in-progress" aria-labelledby="projects-in-progress-heading">
+									<h3 id="projects-in-progress-heading" class="resume-section-heading text-uppercase py-2 py-lg-3"><i class="resume-section-heading-icon bi bi-hourglass-split me-2" aria-hidden="true"></i>Projects in Progress</h3>
+									<p class="project-intro">Current ideas, prototypes, and lessons from work still underway.</p>
+									<nav id="project-in-progress-index" class="project-index" aria-label="Projects in progress index"></nav>
+									<div id="project-in-progress-list"></div>
+								</section>
 								<noscript><p>Please enable JavaScript to view the project list.</p></noscript>
 							</section>
 						</div>

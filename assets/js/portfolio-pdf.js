@@ -1,7 +1,7 @@
 /*
- * Generate one letter-size page per project from the curated portfolioPdf
- * fields in projects-data.js. Missing content, images, or overflowing copy
- * stop the download instead of silently omitting a project or truncating text.
+ * Make one letter-size PDF page per project using its portfolioPdf information
+ * in projects-data.js. Missing information, missing images, or text that
+ * does not fit stop the download instead of producing an incomplete PDF.
  */
 (() => {
 	const openViewer = document.getElementById("portfolio-viewer-open");
@@ -173,7 +173,17 @@
 		return y + lines.length * lineHeight;
 	}
 
-	function drawPage(pdf, project, content, images, index, total) {
+	// The PDF and phone preview use the same title and closing paragraph.
+	function projectTitle(content, inProgress) {
+		return inProgress ? `${content.title} (In Progress)` : content.title;
+	}
+
+	function projectClosing(content, inProgress) {
+		const label = inProgress ? "Next steps" : "Project impact";
+		return `${label}: ${content.highlights[content.highlights.length - 1]}`;
+	}
+
+	function drawPage(pdf, project, content, images, index, total, inProgress) {
 		const contact = window.getResumeContactDetails();
 		pdf.setTextColor("#111111");
 		pdf.setFont("times", "bold");
@@ -195,7 +205,7 @@
 		pdf.line(margin, 91, pageWidth - margin, 91);
 
 		pdf.setFont("times", "normal");
-		let y = addWrappedText(pdf, content.title, margin, 117, contentWidth, 20, 23, 140);
+		let y = addWrappedText(pdf, projectTitle(content, inProgress), margin, 117, contentWidth, 20, 23, 140);
 		pdf.setTextColor("#444444");
 		const metadata = [project.type, project.date].filter(Boolean).join(" | ").replace(/\s*·\s*/g, " | ");
 		y = addWrappedText(pdf, metadata, margin, y + 1, contentWidth, 10, 12, 166);
@@ -210,17 +220,17 @@
 		const width = (contentWidth - gap * (columns - 1)) / columns;
 		const rows = Math.ceil(images.length / columns);
 		const imageTop = y + 10;
-		// Reserve space for each row's longest caption and the closing impact;
+		// Reserve space for each row's longest caption and the closing paragraph;
 		// the remaining height is shared equally by the image rows.
 		pdf.setFontSize(9);
 		const captionLines = content.images.map((image) => pdf.splitTextToSize(image.caption, width).length);
 		const rowCaptions = Array.from({ length: rows }, (_, row) =>
 			Math.max(...captionLines.slice(row * columns, (row + 1) * columns)));
 		pdf.setFontSize(12);
-		const impactText = `Project impact: ${content.highlights[content.highlights.length - 1]}`;
-		const impactLines = pdf.splitTextToSize(impactText, contentWidth).length;
-		const impactEnd = 717;
-		const gridEnd = impactEnd - (impactLines - 1) * 15 - 20;
+		const closingText = projectClosing(content, inProgress);
+		const closingLines = pdf.splitTextToSize(closingText, contentWidth).length;
+		const closingEnd = 717;
+		const gridEnd = closingEnd - (closingLines - 1) * 15 - 20;
 		const captionHeight = rowCaptions.reduce((sum, lines) => sum + 12 + (lines - 1) * 10.5, 0);
 		const imageHeight = (gridEnd - imageTop - captionHeight - (rows - 1) * 14) / rows;
 		if (imageHeight < 75) throw new Error(`${content.title}: project copy and captions leave too little room for images.`);
@@ -242,7 +252,7 @@
 		});
 
 		pdf.setFont("times", "normal");
-		addWrappedText(pdf, impactText, margin, rowTop + 6, contentWidth, 12, 15, impactEnd + 1);
+		addWrappedText(pdf, closingText, margin, rowTop + 6, contentWidth, 12, 15, closingEnd + 1);
 		pdf.setFontSize(9);
 		pdf.setTextColor("#444444");
 		pdf.textWithLink("View the full project portfolio", margin, 752,
@@ -250,9 +260,8 @@
 		pdf.text(`${index + 1} / ${total}`, pageWidth - margin, 752, { align: "right" });
 	}
 
-	// Like the resume viewer, narrow screens use readable, reflowing HTML.
-	// Use the same curated text, image order, and destinations as the PDF.
-	function renderMobilePreview(projects, contents) {
+	// On narrow screens, arrange the same text and images as a readable webpage.
+	function renderMobilePreview(projects, contents, completedCount) {
 		const contact = window.getResumeContactDetails();
 		const fragment = document.createDocumentFragment();
 		function add(parent, tag, className, text) {
@@ -264,6 +273,7 @@
 		}
 		projects.forEach((project, index) => {
 			const content = contents[index];
+			const inProgress = index >= completedCount;
 			const article = add(fragment, "article", "portfolio-sheet");
 			const header = add(article, "header", "portfolio-sheet-header");
 			add(header, "h2", "portfolio-name", "Taya Powell");
@@ -280,7 +290,7 @@
 				link.href = href;
 				if (label === "Email" || label === "Phone") link.setAttribute("aria-label", `${label}: ${text}`);
 			});
-			add(article, "h3", "portfolio-title", content.title);
+			add(article, "h3", "portfolio-title", projectTitle(content, inProgress));
 			add(article, "p", "portfolio-meta", [project.type, project.date].filter(Boolean).join(" | ").replace(/\s*·\s*/g, " | "));
 			add(article, "p", "", `Project objective: ${content.summary}`);
 			const approach = content.highlights.slice(0, -1).join(" ");
@@ -293,7 +303,7 @@
 				picture.alt = image.caption;
 				add(figure, "figcaption", "", image.caption);
 			});
-			add(article, "p", "", `Project impact: ${content.highlights[content.highlights.length - 1]}`);
+			add(article, "p", "", projectClosing(content, inProgress));
 			const footer = add(article, "footer", "portfolio-sheet-footer");
 			add(footer, "a", "", "View the full project portfolio").href = `projects.html#${encodeURIComponent(project.id)}`;
 			add(footer, "span", "", `${index + 1} / ${projects.length}`);
@@ -308,17 +318,21 @@
 			if (!Array.isArray(window.PROJECTS) || !window.PROJECTS.length) {
 				throw new Error("The project portfolio could not be loaded.");
 			}
-			const projects = window.PROJECTS;
+			if (!Array.isArray(window.PROJECTS_IN_PROGRESS)) {
+				throw new Error("In-progress projects could not be loaded.");
+			}
+			const completedCount = window.PROJECTS.length;
+			const projects = window.PROJECTS.concat(window.PROJECTS_IN_PROGRESS);
 			window.validateProjectIds(projects);
 			const content = projects.map(requireContent);
-			// Finish loading and validating every page before exposing any PDF.
+			// Check every project and load every image before allowing a download.
 			const images = await Promise.all(content.map((entry) => Promise.all(entry.images.map(loadImage))));
 			const pdf = new window.jspdf.jsPDF({ unit: "pt", format: "letter", compress: true });
 			projects.forEach((project, index) => {
 				if (index) pdf.addPage();
-				drawPage(pdf, project, content[index], images[index], index, projects.length);
+				drawPage(pdf, project, content[index], images[index], index, projects.length, index >= completedCount);
 			});
-			renderMobilePreview(projects, content);
+			renderMobilePreview(projects, content, completedCount);
 			const pdfBlob = pdf.output("blob");
 			const downloadUrl = URL.createObjectURL(pdfBlob);
 			downloadLink.href = downloadUrl;

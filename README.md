@@ -1,8 +1,8 @@
 # Taya Powell Portfolio
 
-A static, two-page professional portfolio hosted on GitHub Pages at
-`tayapowell.fyi`. The site has no build step or package manager; its HTML, CSS,
-JavaScript, and media files are served directly.
+A static professional portfolio hosted on GitHub Pages at `tayapowell.fyi`.
+The site has two main pages and two generated viewers. There is no build step
+or package manager; HTML, CSS, JavaScript, and media are served directly.
 
 ## Pages
 
@@ -11,6 +11,66 @@ JavaScript, and media files are served directly.
   from `assets/js/projects-data.js`.
 - `portfolio-viewer.html` generates and displays the downloadable project PDF.
   The resume viewer is generated from `index.html?resume-viewer=1`.
+
+## How the site is organized
+
+### Source files and responsibilities
+
+| File | Responsibility |
+| --- | --- |
+| `index.html` | Resume text, links to sections, contact buttons, and the button that opens the resume viewer. |
+| `projects.html` | Page structure, empty spaces for project lists and their buttons, and the portfolio viewer button. |
+| `portfolio-viewer.html` | Portfolio viewer buttons, PDF preview area, status message, and phone preview area. |
+| `assets/js/projects-data.js` | Project information in display order, image locations, PDF text, and checks for valid project IDs. |
+| `assets/js/projects.js` | Builds project cards and buttons, sizes galleries, opens enlarged images, and reveals cards while scrolling. |
+| `assets/js/portfolio-pdf.js` | Opens the portfolio viewer or checks project information, makes the PDF, and builds its phone preview. |
+| `assets/js/resume-viewer.js` | Opens the resume viewer, reads current resume text, measures the page, and makes or reuses its PDF. |
+| `assets/js/contact-reveal.js` | Puts the email and phone number in contact buttons and supplies them to both PDFs. |
+| `assets/js/desktop-navigation.js` | Adds the floating section menu and buttons, keeping them in step with the original controls. |
+| `assets/js/resume-nav.js` | Makes the resume section menu open and close on small screens. |
+| `assets/js/back-to-top.js` | Manages the scroll-to-top and scroll-to-bottom shortcuts. |
+| `assets/css/shine.css` | The supplied theme and Bootstrap styles. Add site changes elsewhere instead of editing this file. |
+| `assets/css/resume-overrides.css` | Site-specific resume, contact, small-screen, and print styles. |
+| `assets/css/projects.css` | Project cards, buttons, galleries, enlarged images, and small-screen layout. |
+| `assets/css/desktop-navigation.css` | Floating menu, actions, and contact panel. |
+| `assets/css/portfolio-viewer.css` | Portfolio viewer and its reflowing preview. |
+
+The JavaScript files load in the order listed in each HTML page. On the
+projects page, project information must load before `projects.js` builds the
+project buttons and cards. Floating navigation must load after those buttons
+exist so it can copy their links. The portfolio viewer needs contact details,
+the jsPDF library, and project information before it makes the PDF. The resume
+viewer runs from `index.html` and also needs the contact script. If this order
+changes, test both viewers and the floating menu.
+
+The compiled theme and bundled libraries are third-party dependencies, not
+cleanup targets. `assets/scss/` contains retained theme source but is not
+required to serve the site; the incomplete source tree is not a supported
+build pipeline. Make site-specific visual changes in the override files.
+
+### How the pages and PDFs get their information
+
+The resume's source of truth is the page markup, not a separate resume data
+file. The resume viewer gets a fresh copy of the page, reads the relevant
+sections and `data-resume-pdf` text, and makes a short identifier from the
+content and `pdfTemplateVersion`. If that identifier matches a saved PDF,
+the browser can reuse it; otherwise it makes a new one. The PDF and full-width
+preview use the same measured layout. On narrow screens, the text rearranges
+into a readable webpage.
+
+The project information supplies both the website and portfolio PDF.
+`projects.js` displays the text and creates links to each project's ID.
+The PDF maker puts completed projects first, followed by in-progress projects.
+It checks each ID and PDF entry and loads all selected images before allowing
+a download. It makes one letter-size page per project and uses the same text
+and images for the phone preview. In-progress pages are labeled and use the
+last highlight for next steps.
+
+The original top and floating contact controls share state through the
+`resume-contact-change` message. The bottom control is independent. The contact
+details are rearranged in the code to discourage casual copying, but are
+**not secret**: any visitor can recover them. Do not put passwords or private
+information there.
 
 ## Editing the site
 
@@ -106,23 +166,38 @@ Regeneration alone is not a substitute for this review.
 
 ### Projects and images
 
-- Add each new project to the beginning of `window.PROJECTS` in
-  `assets/js/projects-data.js`; entries are shown newest first.
+- Add completed projects to `window.PROJECTS` in `assets/js/projects-data.js`.
+  Arrange them by relevance to product development and demonstrated impact;
+  the website and downloadable portfolio follow that order.
+- Add ongoing work to `window.PROJECTS_IN_PROGRESS` in the same file. It uses
+  the same case-study fields and appears in a separate section on the projects
+  page, its project-button index, and the floating section menu. Each also has
+  a clearly labeled page after the completed projects in the portfolio PDF.
+  When a project is complete, move it to `window.PROJECTS` and update its
+  curated `portfolioPdf` fields.
 - Assign each project a unique, permanent lowercase, hyphenated `id`; do not
-  use `project-N`, which is reserved for links from older portfolio PDFs.
+  reuse IDs between the two arrays or use `project-N`, which is reserved for
+  links from older portfolio PDFs.
 - Keep project content in the data file and rendering/layout behavior in
   `assets/js/projects.js` and `assets/css/projects.css`.
 - Each gallery image should have a descriptive `alt` value. Use `caption` for
   visible context and `newRow: true` when a desktop gallery needs a deliberate
   row break.
+- Website fields such as `context`, `objective`, `stats`, `hero`, `sections`,
+  `impact`, and `tags` are optional; omit fields that do not apply. Section
+  `items` are bullet strings. A section with at least three images, or with
+  `stack: true`, is rendered as a gallery. `layout` selects a project CSS
+  gallery variant. Keep explanatory copy and images together in the section
+  they illustrate.
 - Optional project fields and an example are documented at the top of
   `projects-data.js`; gallery-layout rules are in `projects.css`.
 - Store project media in `assets/images/projects/` and use repository-relative
   paths in the data.
 - The project page's **View / Download Portfolio** link opens
   `portfolio-viewer.html`, which generates a letter-size page for every project
-  in the same order as `window.PROJECTS`. The desktop preview, download, and
-  PDF print view use the same PDF. The layout and viewer behavior are in
+  in the order of `window.PROJECTS`, followed by `window.PROJECTS_IN_PROGRESS`.
+  The desktop preview, download, and PDF print view use the same PDF. The
+  layout and viewer behavior are in
   `assets/js/portfolio-pdf.js`; it uses bundled jsPDF and the selected site
   images. PDF preview support varies by browser, so the viewer also provides
   direct open and download links. Below 850px, a readable HTML preview reflows
@@ -148,7 +223,8 @@ Regeneration alone is not a substitute for this review.
   layout produce an error rather than a partial or truncated download.
 - The PDF follows the supplied statics portfolio's serif contact header, rule,
   project description, photo grid, and closing impact paragraph. The final
-  `highlights` item is the impact; preceding items form the approach paragraph.
+  `highlights` item is the impact (or next steps for work in progress);
+  preceding items form the approach paragraph.
 - The PDF is generated fresh on each viewer load. All project data and selected
   images are validated or loaded before download links are shown. If an image
   cannot load or copy and captions leave too little room, the viewer reports
@@ -195,6 +271,27 @@ Regeneration alone is not a substitute for this review.
   back-to-top control uses its icon. The bundled theme Sass source is not part
   of the site's serving or editing workflow.
 
+### Adding a project
+
+1. Choose a stable lowercase, hyphenated ID and check it against **both**
+   project arrays. Never change an existing ID merely to reorder a project.
+2. Save optimized images in `assets/images/projects/` and use their
+   repository-relative paths. Only add images you have permission to publish;
+   keep original source archives and presentations out of the website unless
+   they are intentionally public.
+3. Add a record to the completed or in-progress array. Follow the documented
+   example in `projects-data.js`: use a descriptive title, concise context
+   and objective, relevant process sections, and descriptive image alt text.
+4. Add `portfolioPdf` with its own short title and summary, one or more
+   highlights, and one to six captioned image references. All highlights except
+   the last become the approach; the last is the impact or, for an
+   in-progress project, next steps. Keep the copy short enough to fit the fixed
+   PDF page and ensure claims match the case study.
+5. Update the project-data cache version in both HTML entry points, start the
+   preview server, and check the new index link, card, images, lightbox, and
+   generated PDF page. Verify the in-progress menu as well when applicable.
+   Repeat at a narrow viewport and the approved 720px-tall desktop viewport.
+
 ## Local preview and checks
 
 From the repository root on Windows, run:
@@ -225,6 +322,34 @@ There is no automated test runner. Before publishing, verify:
    and the contact reveal before and after returning to the top. Confirm the
    mobile floating icons, contact links, and hide controls work, and floating
    controls are absent in print.
+
+### Troubleshooting
+
+- **A project is missing or its links do not work:** inspect the browser
+  console for data or duplicate-ID errors, check the project array and stable
+  ID, then reload after updating the project-data version in both pages.
+- **The portfolio PDF does not appear:** read the viewer status and console.
+  A project without complete `portfolioPdf` fields, an unavailable image, or
+  text that does not fit stops the entire download. Correct the named content
+  or image and reload; do not remove validation to hide the failure.
+- **A resume change is absent from the PDF:** open the viewer again and check
+  the console for a failed source refresh. Check the source selectors and
+  `data-resume-pdf` overrides; when changing PDF generation rather than
+  content, increment `pdfTemplateVersion` and the script cache version.
+- **A PDF cannot be embedded or shared:** use Open PDF / Print or Download PDF
+  on desktop. On mobile, Share / Print uses native sharing when available and
+  falls back to printing the reflowed preview, which may paginate differently.
+- **An image or icon is missing:** check the browser network panel and the
+  exact path and capitalization. Project images must exist in the repository;
+  Bootstrap Icons and the font require their external providers.
+
+### Publishing
+
+Review the change list and inspect newly added files before staging. Include
+the project media actually referenced by the site; do not accidentally publish
+local documents, source archives, credentials, or other unrelated files.
+Run `git diff --check`, perform the relevant browser checks above, and review
+the staged diff before committing and pushing to the configured remote.
 
 ## Hosting and project files
 
